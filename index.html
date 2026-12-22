@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find Your Ring</title>
+<meta name="description" content="Pick your dream diamond ring, one step at a time: shape, size, sparkle, setting and metal.">
+<meta name="theme-color" content="#faf7f3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Find your ring 💍">
+<meta property="og:description" content="Pick your dream diamond ring, one step at a time.">
+<meta property="og:url" content="https://champsdj.github.io/diamond-picker/">
+<meta property="og:image" content="https://champsdj.github.io/diamond-picker/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --bg:#faf7f3;--card:#fff;--ink:#2f2a26;--muted:#7d746c;--line:#e9e1d7;
@@ -13,7 +26,12 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:96px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:150px}
+@media (max-width:760px){body{padding-bottom:96px}}
+.spark{position:fixed;pointer-events:none;z-index:40;color:#d9b47f;font-size:14px;line-height:1;animation:spark .9s ease-out forwards}
+.spark:nth-child(3n){color:#b9cfe3}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(160deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.spark{display:none}}
 h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
 button{font:inherit;color:inherit}
 header.top{display:flex;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto;padding:18px 20px 10px}
@@ -107,6 +125,8 @@ textarea{min-height:110px;resize:vertical}
 .btn.primary:hover:not(:disabled){background:var(--accent-ink);border-color:var(--accent-ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .nav .spacer{flex:1}
+#sumBtn .short{display:none}
+@media (max-width:420px){#sumBtn .long{display:none}#sumBtn .short{display:inline}}
 /* badge */
 #badge{position:fixed;right:16px;bottom:82px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:40px;padding:5px 16px 5px 5px;box-shadow:0 6px 18px rgba(80,55,30,.1);z-index:19;max-width:calc(100vw - 32px)}
 #badge .ico{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff,#f3ebe1);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
@@ -147,7 +167,14 @@ table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
   .cgroups{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
   .card svg{height:80px}
-  #badge{bottom:76px;right:10px}
+  #badge{bottom:12px;left:50%;right:auto;transform:translateX(-50%);padding:3px 12px 3px 3px;box-shadow:none;z-index:21;max-width:calc(100vw - 230px)}
+  #badge .ico{width:36px;height:36px}
+  #badge .ico svg{width:46px;height:32px}
+  #badge small{display:none}
+  body.tight #badge{display:none}
+  #badge>div:last-child{min-width:0}
+  #badge b{display:block;font-size:.85rem;overflow:hidden;text-overflow:ellipsis}
+  .nav .hint{display:none}
   #badge b{font-size:.88rem}
 }
 @media (max-width:420px){
@@ -210,7 +237,7 @@ table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
     <button class="btn" data-act="back" id="backBtn">Back</button>
     <span class="spacer"></span>
     <span class="hint" id="hint"></span>
-    <button class="btn" data-act="tosummary" id="sumBtn" hidden>Back to summary</button>
+    <button class="btn" data-act="tosummary" id="sumBtn" hidden><span class="long">Back to summary</span><span class="short">Summary</span></button>
     <button class="btn primary" data-act="next" id="nextBtn">Next</button>
   </div>
 </nav>
@@ -900,6 +927,22 @@ function issueBody() {
   lines.push('', '_Sent from the ring picker on ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '._');
   return lines.join('\n');
 }
+function sparkle(el) {
+  if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span'), a = Math.random() * TAU, d = 50 + Math.random() * 70;
+    s.className = 'spark';
+    s.textContent = i % 2 ? '✦' : '✧';
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
+    s.style.fontSize = (10 + Math.random() * 12) + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    s.style.animationDelay = (Math.random() * .12) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+  }
+}
 let sending = false;
 async function sendToMatt() {
   if (sending) return;
@@ -917,6 +960,7 @@ async function sendToMatt() {
     save();
     render(false);
     toast('Sent! Matt has your picks 💍');
+    sparkle(document.querySelector('[data-act="send"]'));
   } catch (e) {
     toast('Couldn’t send just now. Try again, or copy the summary instead');
     if (btn) { btn.disabled = false; btn.textContent = 'Send to Matt 💍'; }
@@ -963,6 +1007,7 @@ function render(scroll) {
   next.disabled = !ok;
   next.textContent = st.step === LAST - 1 ? 'See summary' : 'Next';
   sum.hidden = !(st.fromSummary && st.step < LAST);
+  document.body.classList.toggle('tight', !sum.hidden || st.step === LAST - 1);
   sum.disabled = !ok;
   hint.textContent = ok || st.step === LAST ? '' : 'Pick one to continue';
   updateBadge();
