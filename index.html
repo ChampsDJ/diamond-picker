@@ -369,23 +369,37 @@ const METAL_GRAD = {
   rose: ['#f9d8ca', '#dfa38c', '#b47263']
 };
 
-const STEPS = ['Shape', 'Carat', 'Color', 'Clarity', 'Cut', 'Setting', 'Prongs', 'Metal', 'Extras', 'Summary'];
+const STEPS = ['Shape', 'Setting', 'Prongs', 'Metal', 'Carat', 'Color', 'Clarity', 'Cut', 'Extras', 'Summary'];
+const OLD_STEPS = ['Shape', 'Carat', 'Color', 'Clarity', 'Cut', 'Setting', 'Prongs', 'Metal', 'Extras', 'Summary'];
+const S = name => STEPS.indexOf(name);
+const ORDER = 2;
 const LAST = STEPS.length - 1;
 
 const DEFAULT = {
   step: 0, shape: null, carat: 1.0, color: null, clarity: null, cut: null,
   setting: null, prongCount: null, prongStyle: null, metal: null, karat: null,
-  ringSize: '', notes: '', fromSummary: false, returnTo: null, maxStep: 0, sentAt: null, welcomed: false
+  ringSize: '', notes: '', fromSummary: false, maxStep: 0, order: ORDER, sentAt: null, welcomed: false
 };
 
 /* ---------------- State ---------------- */
 let st = Object.assign({}, DEFAULT);
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (saved && typeof saved === 'object') st = Object.assign({}, DEFAULT, saved);
+  if (saved && typeof saved === 'object') st = Object.assign({}, DEFAULT, saved, { order: saved.order || 1 });
 } catch (e) { /* storage unavailable or corrupt */ }
 st.carat = clampNum(+st.carat || 1, 0.5, 4);
 st.step = clampNum(+st.step || 0, 0, LAST);
+delete st.returnTo;
+if (st.order !== ORDER) {
+  // Saved under the old step order: land on the first unanswered step in the new one.
+  let i = 0;
+  while (i < LAST && stepDone(STEPS[i])) i++;
+  const was = S(OLD_STEPS[st.step]);
+  st.step = Math.min(was < 0 ? 0 : was, i);
+  st.maxStep = i;
+  st.fromSummary = false;
+  st.order = ORDER;
+}
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
@@ -769,7 +783,7 @@ screens.Color = () => {
   }
   h += '</div>';
   if (st.metal === 'yellow' || st.metal === 'rose') h += '<div class="tip">Since you picked <b>' + METAL[st.metal].name.toLowerCase() + '</b>, an <b>I–J</b> color would look just as lovely; the warm metal hides the warmth.</div>';
-  if ((st.metal === 'platinum' || st.metal === 'white') && 'JK'.includes(st.color || '-')) h += '<div class="tip warn"><b>Heads up:</b> in ' + METAL[st.metal].name.toLowerCase() + ', a ' + st.color + ' looks noticeably warm. Jewelers usually pair white metals with <b>H or whiter</b>, so pick H or whiter here, or try a warmer metal. ' + '<button class="tiplink" data-act="jump" data-step="7">Change metal →</button>' + '</div>';
+  if ((st.metal === 'platinum' || st.metal === 'white') && 'JK'.includes(st.color || '-')) h += '<div class="tip warn"><b>Heads up:</b> in ' + METAL[st.metal].name.toLowerCase() + ', a ' + st.color + ' looks noticeably warm. Jewelers usually pair white metals with <b>H or whiter</b>, so we’d suggest H or whiter here.</div>';
   if (st.color !== 'G' && st.color !== 'H') h += '<button class="rec" data-set="color" data-val="G">✦ Go with the sweet spot (G)</button>';
   return h;
 };
@@ -817,7 +831,7 @@ screens.Prongs = () => {
   let h = head('Prongs', 'The little metal claws that hold the diamond in place.');
   if (st.setting === 'bezel') {
     h += '<div class="two"><div class="preview">' + ringSVG({}) + '</div><div class="panel"><p style="margin-top:0">Your <b>bezel</b> setting holds the stone with a smooth metal rim, so no prongs are needed. Nothing to choose here!</p>' +
-      '<button class="rec" data-act="goto" data-step="5">Change setting</button></div></div>';
+      '<button class="rec" data-act="goto" data-step="' + S('Setting') + '">Change setting</button></div></div>';
     return h;
   }
   const pointed = !!POINTED[st.shape], cornered = CORNERED.has(st.shape);
@@ -853,13 +867,6 @@ screens.Metal = () => {
     h += card('metal', m.id, ringSVG({ metal: m.id }) + '<h3><svg viewBox="0 0 10 10" style="display:inline-block;width:14px;height:14px;margin:0 6px -1px 0;vertical-align:baseline"><circle cx="5" cy="5" r="4.5" fill="url(#mr-' + m.id + ')" stroke="rgba(0,0,0,.15)" stroke-width=".4"/></svg>' + m.name + '</h3><p>' + m.tip + '</p>', st.metal === m.id);
   }
   h += '</div>';
-  if ((st.metal === 'yellow' || st.metal === 'rose') && st.color) {
-    const r = 'DEFGH'.indexOf(st.color) >= 0;
-    h += '<div class="tip">' + (r ? '<b>Good to know:</b> in ' + METAL[st.metal].name.toLowerCase() + ', an <b>I–J</b> color looks just as white as your ' + st.color + '. Worth a look. ' + '<button class="tiplink" data-act="jump" data-step="2">Go back to Color to compare →</button>' : '<b>Lovely match:</b> your ' + st.color + ' color looks beautiful in ' + METAL[st.metal].name.toLowerCase() + '.') + '</div>';
-  }
-  if ((st.metal === 'platinum' || st.metal === 'white') && 'JK'.includes(st.color || '-')) {
-    h += '<div class="tip warn"><b>Heads up:</b> a white metal makes a ' + st.color + (st.color === 'K' ? '+' : '') + ' diamond look noticeably warmer. Jewelers usually pair white metals with <b>H or whiter</b>, or warm colors with yellow or rose gold. ' + '<button class="tiplink" data-act="jump" data-step="2">Go back to Color →</button>' + '</div>';
-  }
   if (GOLD.has(st.metal)) {
     h += '<div class="section-title">Gold purity</div><div class="grid three">';
     h += card('karat', '14k', '<h3>14k</h3><p>More durable — scratches and bends less. Great for every day.</p><span class="tag">Recommended</span>', st.karat === '14k');
@@ -891,32 +898,32 @@ function rows() {
   const none = '<span class="sub">Not chosen</span>';
   const cg = st.color ? colorGroupOf(st.color) : null;
   return [
-    ['Shape', st.shape ? SHAPE[st.shape].name : null, 0],
-    ['Carat', st.carat.toFixed(1) + ' ct', 1, st.shape ? dimsText(st.shape, st.carat) : ''],
-    ['Color', st.color ? st.color + (st.color === 'K' ? '+' : '') : null, 2, cg ? cg.name + ' (' + cg.range + ')' : ''],
-    ['Clarity', st.clarity, 3],
-    ['Cut', st.cut ? CUTS.find(c => c.id === st.cut).name : null, 4],
-    ['Setting', st.setting ? SETTING[st.setting].name : null, 5],
-    ['Prongs', st.setting === 'bezel' ? 'None (bezel setting)' : (st.prongCount || st.prongStyle) ? [st.prongCount ? st.prongCount + ' prongs' : null, st.prongStyle ? PRONG_STYLE[st.prongStyle].name : null].filter(Boolean).join(' · ') : null, 6],
-    ['Metal', st.metal ? METAL[st.metal].name + (GOLD.has(st.metal) && st.karat ? ', ' + st.karat : '') : null, 7],
-    ['Ring size', st.ringSize ? sizeLabel(st.ringSize) : null, 8],
-    ['Must-haves / deal-breakers', st.notes.trim() || null, 8]
+    ['Shape', st.shape ? SHAPE[st.shape].name : null, S('Shape')],
+    ['Setting', st.setting ? SETTING[st.setting].name : null, S('Setting')],
+    ['Prongs', st.setting === 'bezel' ? 'None (bezel setting)' : (st.prongCount || st.prongStyle) ? [st.prongCount ? st.prongCount + ' prongs' : null, st.prongStyle ? PRONG_STYLE[st.prongStyle].name : null].filter(Boolean).join(' · ') : null, S('Prongs')],
+    ['Metal', st.metal ? METAL[st.metal].name + (GOLD.has(st.metal) && st.karat ? ', ' + st.karat : '') : null, S('Metal')],
+    ['Carat', st.carat.toFixed(1) + ' ct', S('Carat'), st.shape ? dimsText(st.shape, st.carat) : ''],
+    ['Color', st.color ? st.color + (st.color === 'K' ? '+' : '') : null, S('Color'), cg ? cg.name + ' (' + cg.range + ')' : ''],
+    ['Clarity', st.clarity, S('Clarity')],
+    ['Cut', st.cut ? CUTS.find(c => c.id === st.cut).name : null, S('Cut')],
+    ['Ring size', st.ringSize ? sizeLabel(st.ringSize) : null, S('Extras')],
+    ['Must-haves / deal-breakers', st.notes.trim() || null, S('Extras')]
   ].map(r => ({ label: r[0], value: r[1], step: r[2], sub: r[3] || '', none }));
 }
-const ADV_LINK = { 1: 'Change carat', 2: 'Change color', 3: 'Change clarity', 4: 'Change cut', 6: 'Change prongs' };
+const ADV_LINK = { Carat: 'Change carat', Color: 'Change color', Clarity: 'Change clarity', Cut: 'Change cut', Prongs: 'Change prongs' };
 function advice() {
   const a = [];
   const add = (step, t) => { const o = new String(t); o.step = step; a.push(o); };
-  if ((st.metal === 'yellow' || st.metal === 'rose') && st.color && 'DEFGH'.includes(st.color)) add(2, 'In ' + METAL[st.metal].name.toLowerCase() + ', an I–J color looks just as white — worth comparing.');
-  if (STEP_CUTS.has(st.shape) && st.clarity && clarityRank(st.clarity) > clarityRank('VS1')) add(3, shapeName() + ' cuts show inclusions more — VS1 or better is recommended.');
-  if (POINTED[st.shape] && st.setting !== 'bezel' && st.prongStyle !== 'vtip') add(6, 'Ask about V-tip prongs to protect the ' + shapeName().toLowerCase() + '’s point' + (st.shape === 'marquise' ? 's' : '') + '.');
-  if (st.shape === 'heart' && st.carat < 1) add(1, 'Heart shapes read best at 1 ct and up.');
-  if (st.shape === 'princess' && st.setting !== 'bezel' && st.prongStyle !== 'vtip') add(6, 'Ask about V-tip prongs to protect the princess’s corners.');
-  if ((st.metal === 'platinum' || st.metal === 'white') && 'JK'.includes(st.color || '-')) add(2, 'A ' + st.color + ' color looks warmer in a white metal; compare with an H or whiter stone.');
-  if (st.clarity === 'I1–I3') add(3, 'I-grade diamonds have flaws you can see; most jewelers steer engagement stones toward SI1 or better.');
+  if ((st.metal === 'yellow' || st.metal === 'rose') && st.color && 'DEFGH'.includes(st.color)) add('Color', 'In ' + METAL[st.metal].name.toLowerCase() + ', an I–J color looks just as white — worth comparing.');
+  if (STEP_CUTS.has(st.shape) && st.clarity && clarityRank(st.clarity) > clarityRank('VS1')) add('Clarity', shapeName() + ' cuts show inclusions more — VS1 or better is recommended.');
+  if (POINTED[st.shape] && st.setting !== 'bezel' && st.prongStyle !== 'vtip') add('Prongs', 'Ask about V-tip prongs to protect the ' + shapeName().toLowerCase() + '’s point' + (st.shape === 'marquise' ? 's' : '') + '.');
+  if (st.shape === 'heart' && st.carat < 1) add('Carat', 'Heart shapes read best at 1 ct and up.');
+  if (st.shape === 'princess' && st.setting !== 'bezel' && st.prongStyle !== 'vtip') add('Prongs', 'Ask about V-tip prongs to protect the princess’s corners.');
+  if ((st.metal === 'platinum' || st.metal === 'white') && 'JK'.includes(st.color || '-')) add('Color', 'A ' + st.color + ' color looks warmer in a white metal; compare with an H or whiter stone.');
+  if (st.clarity === 'I1–I3') add('Clarity', 'I-grade diamonds have flaws you can see; most jewelers steer engagement stones toward SI1 or better.');
   const t = Math.round(st.carat * 10);
-  if (t % 10 === 0 || t === 15) add(1, 'Consider ' + ((t - 1) / 10).toFixed(1) + ' ct — just under a round number costs noticeably less and looks the same.');
-  if (st.cut && st.cut !== 'ideal') add(4, 'Cut drives sparkle — compare against an Ideal / Excellent cut if possible.');
+  if (t % 10 === 0 || t === 15) add('Carat', 'Consider ' + ((t - 1) / 10).toFixed(1) + ' ct — just under a round number costs noticeably less and looks the same.');
+  if (st.cut && st.cut !== 'ideal') add('Cut', 'Cut drives sparkle — compare against an Ideal / Excellent cut if possible.');
   if (st.clarity === 'SI1' || st.clarity === 'SI2') a.push('Ask the jeweler to confirm the stone is eye-clean.');
   if (st.shape && st.shape !== 'round') a.push('For ' + (/^[aeiou]/.test(st.shape) ? 'an ' : 'a ') + shapeName().toLowerCase() + ', look for Excellent polish & symmetry.');
   return a;
@@ -937,7 +944,7 @@ screens.Summary = () => {
   h += head('Your dream ring', 'Here’s everything you picked. Tap “Edit” on anything to change it.');
   h += '<div class="sum"><div><div class="preview">' + ringSVG({}) + '</div><div class="sum-cap">' + esc(captionText()) + '</div>';
   const adv = advice();
-  if (adv.length) h += '<ul class="notes-list">' + adv.map(x => '<li>' + esc(x) + (ADV_LINK[x.step] ? ' <button class="tiplink" data-act="goto" data-step="' + x.step + '">' + ADV_LINK[x.step] + ' →</button>' : '') + '</li>').join('') + '</ul>';
+  if (adv.length) h += '<ul class="notes-list">' + adv.map(x => '<li>' + esc(x) + (ADV_LINK[x.step] ? ' <button class="tiplink" data-act="goto" data-step="' + S(x.step) + '">' + ADV_LINK[x.step] + ' →</button>' : '') + '</li>').join('') + '</ul>';
   h += '</div><div><table class="picks"><tbody>';
   for (const r of rows()) {
     h += '<tr><th scope="row">' + r.label + '</th><td>' + (r.value != null ? esc(r.value).replace(/\n/g, '<br>') : r.none) + (r.sub ? '<span class="sub">' + esc(r.sub) + '</span>' : '') + '</td>' +
@@ -1015,8 +1022,9 @@ async function sendToMatt() {
 }
 
 /* ---------------- Rendering & navigation ---------------- */
-function canNext() {
-  switch (STEPS[st.step]) {
+function canNext() { return stepDone(STEPS[st.step]); }
+function stepDone(name) {
+  switch (name) {
     case 'Shape': return !!st.shape;
     case 'Color': return !!st.color;
     case 'Clarity': return !!st.clarity;
@@ -1070,10 +1078,7 @@ function render(scroll) {
   next.hidden = st.step === LAST;
   next.disabled = !ok;
   next.textContent = st.step === LAST - 1 ? 'See summary' : 'Next';
-  const ret = !st.fromSummary && typeof st.returnTo === 'number' && st.returnTo > st.step && st.returnTo < LAST ? st.returnTo : null;
-  sum.hidden = !((st.fromSummary && st.step < LAST) || ret !== null);
-  sum.querySelector('.long').textContent = ret !== null ? 'Back to ' + STEPS[ret] : 'Back to summary';
-  sum.querySelector('.short').textContent = ret !== null ? '↩ ' + STEPS[ret] : 'Summary';
+  sum.hidden = !(st.fromSummary && st.step < LAST);
   document.body.classList.toggle('tight', !sum.hidden || st.step === LAST - 1);
   sum.disabled = !ok;
   hint.textContent = ok || st.step === LAST ? '' : 'Pick one to continue';
@@ -1083,7 +1088,6 @@ function render(scroll) {
 function go(n) {
   n = clampNum(n, 0, LAST);
   if (n === LAST) st.fromSummary = false;
-  if (typeof st.returnTo !== 'number' || n >= st.returnTo) st.returnTo = null;
   st.step = n;
   st.maxStep = Math.max(st.maxStep || 0, n);
   save();
@@ -1150,8 +1154,7 @@ document.addEventListener('click', e => {
   switch (el.dataset.act) {
     case 'next': if (canNext()) go(st.step + 1); break;
     case 'back': if (st.step === 0) { st.welcomed = false; save(); render(true); } else go(st.step - 1); break;
-    case 'tosummary': if (canNext()) go(!st.fromSummary && typeof st.returnTo === 'number' ? st.returnTo : LAST); break;
-    case 'jump': if (st.step === LAST) st.fromSummary = true; else if (!st.fromSummary) st.returnTo = st.step; go(+el.dataset.step); break;
+    case 'tosummary': if (canNext()) go(LAST); break;
     case 'goto': st.fromSummary = st.step === LAST || st.fromSummary; go(+el.dataset.step); break;
     case 'restart': restart(); break;
     case 'begin': st.welcomed = true; save(); render(true); break;
