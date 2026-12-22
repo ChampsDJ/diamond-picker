@@ -22,9 +22,23 @@ header.top{display:flex;align-items:center;justify-content:space-between;max-wid
 .linkbtn{background:none;border:0;color:var(--muted);font-size:.9rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px}
 .linkbtn:hover{color:var(--ink)}
 .progress-wrap{max-width:980px;margin:0 auto;padding:0 20px}
-.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
-.progress>div{height:100%;background:linear-gradient(90deg,#d2b08f,var(--accent));border-radius:4px;transition:width .35s ease}
-.steplabel{font-size:.75rem;color:var(--muted);margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
+.steps{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.steps li{flex:1;min-width:0}
+.seg{display:block;width:100%;background:none;border:0;padding:6px 0 2px;cursor:pointer;text-align:center}
+.seg i{display:block;height:5px;border-radius:5px;background:var(--line);transition:background .25s}
+.seg span{display:block;font-size:.68rem;letter-spacing:.04em;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.done i{background:#d2b08f}
+.seg.cur i{background:var(--accent)}
+.seg.cur span{color:var(--ink);font-weight:600}
+.seg:hover:not(:disabled) i{background:var(--accent-ink)}
+.seg:hover:not(:disabled) span{color:var(--ink)}
+.seg:disabled{cursor:default}
+.seg:disabled span{opacity:.55}
+.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.steplabel{font-size:.75rem;color:var(--muted);margin-top:8px;letter-spacing:.08em;text-transform:uppercase;display:none}
+@media (max-width:760px){.seg span{display:none}.seg{padding:10px 0 4px}.steplabel{display:block;margin-top:4px}}
+.send-note{font-size:.82rem;color:var(--muted);margin:10px 2px 0}
+.send-note .linkbtn{font-size:.82rem;padding:0}
 main{max-width:980px;margin:0 auto;padding:14px 20px 30px}
 .head{margin:8px 0 20px}
 .head h2{font-size:clamp(1.65rem,4.2vw,2.3rem);line-height:1.15}
@@ -117,6 +131,16 @@ table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
 .print-head,.print-sub{display:none}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#2f2a26;color:#fff;padding:9px 18px;border-radius:30px;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s;z-index:30}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#confirmDlg{border:1px solid var(--line);border-radius:20px;padding:30px 28px 24px;max-width:400px;width:calc(100vw - 40px);background:var(--card);color:var(--ink);text-align:center;box-shadow:0 24px 60px rgba(60,40,20,.22)}
+#confirmDlg::backdrop{background:rgba(47,42,38,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#confirmDlg[open]{animation:dlgIn .22s ease}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.dlg-ico{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle,#fff,var(--soft));display:flex;align-items:center;justify-content:center}
+.dlg-ico svg{width:36px;height:36px}
+#confirmDlg h2{font-size:1.6rem}
+#confirmDlg p{color:var(--muted);margin:8px 0 22px;font-size:.95rem}
+.dlg-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dlg-actions .btn{flex:1;min-width:140px}
 @media (max-width:760px){
   .two,.sum{grid-template-columns:1fr}
   .preview svg{height:260px}
@@ -135,7 +159,7 @@ table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
 @media print{
   @page{margin:12mm}
   body{background:#fff;padding:0;font-size:11pt}
-  header.top,.progress-wrap,.nav,#badge,#toast,.actions,.edit,table.picks td.e,.head p{display:none!important}
+  header.top,.progress-wrap,.nav,#badge,#toast,.actions,.send-note,.edit,table.picks td.e,.head p{display:none!important}
   main{padding:0;max-width:none}
   .print-head{display:block;font-family:var(--serif);font-size:20pt;margin:0 0 2mm}
   .print-sub{display:block;color:#777;font-size:9pt;margin-bottom:5mm}
@@ -158,7 +182,7 @@ table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
   <button class="linkbtn" data-act="restart">Start over</button>
 </header>
 <div class="progress-wrap">
-  <div class="progress"><div id="bar"></div></div>
+  <ol class="steps" id="steps" aria-label="Steps"></ol>
   <div class="steplabel" id="steplabel"></div>
 </div>
 
@@ -166,6 +190,20 @@ table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
 
 <div id="badge" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="confirmDlg" aria-labelledby="dlgTitle" aria-describedby="dlgText">
+  <form method="dialog">
+    <div class="dlg-ico" aria-hidden="true">
+      <svg viewBox="-5 -5 10 10"><path d="M-3.2 -1.4L-1.6 -3.6H1.6L3.2 -1.4L0 3.8Z" fill="url(#g-X)" stroke="#8b97a4" stroke-width=".22" stroke-linejoin="round"/><path d="M-3.2 -1.4H3.2M-1.6 -3.6L-.9 -1.4L0 3.8L.9 -1.4L1.6 -3.6M-.9 -1.4L0 -3.6L.9 -1.4" fill="none" stroke="#a3b2c0" stroke-width=".14" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="dlgTitle">Start over?</h2>
+    <p id="dlgText">This clears every choice you’ve made so far, so you can begin again from the shape.</p>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" autofocus>Keep my picks</button>
+      <button class="btn primary" value="ok">Start over</button>
+    </div>
+  </form>
+</dialog>
 
 <nav class="nav">
   <div class="nav-inner">
@@ -285,7 +323,7 @@ const LAST = STEPS.length - 1;
 const DEFAULT = {
   step: 0, shape: null, carat: 1.0, color: null, clarity: null, cut: null,
   setting: null, prongCount: null, prongStyle: null, metal: null, karat: null,
-  ringSize: '', notes: '', fromSummary: false
+  ringSize: '', notes: '', fromSummary: false, maxStep: 0, sentAt: null
 };
 
 /* ---------------- State ---------------- */
@@ -833,7 +871,10 @@ screens.Summary = () => {
     h += '<tr><th scope="row">' + r.label + '</th><td>' + (r.value != null ? esc(r.value).replace(/\n/g, '<br>') : r.none) + (r.sub ? '<span class="sub">' + esc(r.sub) + '</span>' : '') + '</td>' +
       '<td class="e"><button class="edit" data-act="goto" data-step="' + r.step + '" aria-label="Edit ' + r.label + '">Edit</button></td></tr>';
   }
-  h += '</tbody></table><div class="actions"><button class="btn primary" data-act="copy">Copy summary</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="restart">Start over</button></div></div></div>';
+  const sent = st.sentAt ? new Date(st.sentAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  h += '</tbody></table><div class="actions"><button class="btn primary" data-act="send">' + (sent ? 'Send again' : 'Send to Matt 💍') + '</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="restart">Start over</button></div>' +
+    '<p class="send-note">' + (sent ? '✓ Sent to Matt on ' + esc(sent) + '. If you change anything, send it again.' : 'Sends your picks straight to Matt. Nothing else to do.') +
+    ' Or <button class="linkbtn" data-act="copy">copy the summary</button> to text it.</p></div></div>';
   return h;
 };
 
@@ -847,6 +888,41 @@ function summaryText() {
   const adv = advice();
   if (adv.length) { lines.push('', 'Notes:'); adv.forEach(a => lines.push('- ' + a)); }
   return lines.join('\n');
+}
+
+const RELAY_URL = 'https://ring-picker-relay.champsdjbookings.workers.dev';
+function issueBody() {
+  const cell = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+  const lines = ['## Her dream ring', '', '**' + captionText() + '**', '', '| | Her pick |', '|---|---|'];
+  for (const r of rows()) lines.push('| ' + r.label + ' | ' + (r.value != null ? cell(r.value) : '—') + (r.sub ? ' (' + cell(r.sub) + ')' : '') + ' |');
+  const adv = advice();
+  if (adv.length) { lines.push('', '### Notes for the jeweler'); adv.forEach(a => lines.push('- ' + a)); }
+  lines.push('', '_Sent from the ring picker on ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '._');
+  return lines.join('\n');
+}
+let sending = false;
+async function sendToMatt() {
+  if (sending) return;
+  const btn = document.querySelector('[data-act="send"]');
+  sending = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+  try {
+    const res = await fetch(RELAY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: '💍 Ring wishlist: ' + captionText(), body: issueBody(), website: '' })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    st.sentAt = Date.now();
+    save();
+    render(false);
+    toast('Sent! Matt has your picks 💍');
+  } catch (e) {
+    toast('Couldn’t send just now. Try again, or copy the summary instead');
+    if (btn) { btn.disabled = false; btn.textContent = 'Send to Matt 💍'; }
+  } finally {
+    sending = false;
+  }
 }
 
 /* ---------------- Rendering & navigation ---------------- */
@@ -870,7 +946,14 @@ function updateBadge() {
 }
 function render(scroll) {
   const name = STEPS[st.step];
-  document.getElementById('bar').style.width = ((st.step + 1) / STEPS.length * 100) + '%';
+  st.maxStep = Math.max(st.maxStep || 0, st.step);
+  const okHere = canNext();
+  document.getElementById('steps').innerHTML = STEPS.map((label, i) => {
+    const reach = i <= st.maxStep && (i <= st.step || okHere);
+    const cls = i === st.step ? ' cur' : i <= st.maxStep ? ' done' : '';
+    return '<li><button class="seg' + cls + '" data-act="goto" data-step="' + i + '"' + (reach && i !== st.step ? '' : ' disabled') +
+      (i === st.step ? ' aria-current="step"' : '') + ' title="' + label + '" aria-label="Step ' + (i + 1) + ': ' + label + '"><i></i><span>' + label + '</span></button></li>';
+  }).join('');
   document.getElementById('steplabel').textContent = 'Step ' + (st.step + 1) + ' of ' + STEPS.length + ' · ' + name;
   document.getElementById('screen').innerHTML = screens[name]();
   const next = document.getElementById('nextBtn'), back = document.getElementById('backBtn'), sum = document.getElementById('sumBtn'), hint = document.getElementById('hint');
@@ -889,6 +972,7 @@ function go(n) {
   n = clampNum(n, 0, LAST);
   if (n === LAST) st.fromSummary = false;
   st.step = n;
+  st.maxStep = Math.max(st.maxStep || 0, n);
   save();
   render(true);
 }
@@ -901,7 +985,11 @@ function setVal(k, v) {
   render(false);
 }
 function restart() {
-  if (!confirm('Start over? This clears all of your choices.')) return;
+  const d = document.getElementById('confirmDlg');
+  if (d && typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
+  else if (confirm('Start over? This clears all of your choices.')) doRestart();
+}
+function doRestart() {
   st = Object.assign({}, DEFAULT);
   try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
   render(true);
@@ -944,6 +1032,7 @@ document.addEventListener('click', e => {
     case 'goto': st.fromSummary = st.step === LAST || st.fromSummary; go(+el.dataset.step); break;
     case 'restart': restart(); break;
     case 'copy': copySummary(); break;
+    case 'send': sendToMatt(); break;
     case 'print': window.print(); break;
   }
 });
@@ -955,6 +1044,14 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'ringSize') { st.ringSize = t.value; save(); }
+});
+
+const dlg = document.getElementById('confirmDlg');
+dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok') doRestart(); dlg.returnValue = ''; });
+dlg.addEventListener('click', e => {
+  if (e.target !== dlg) return;
+  const r = dlg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close('cancel');
 });
 
 buildDefs();
