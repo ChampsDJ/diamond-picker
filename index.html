@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Your Ring</title>
+<style>
+:root{
+  --bg:#faf7f3;--card:#fff;--ink:#2f2a26;--muted:#7d746c;--line:#e9e1d7;
+  --accent:#9c7653;--accent-ink:#7a5a3d;--soft:#f3ebe1;--warn:#fbeee6;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:96px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
+button{font:inherit;color:inherit}
+header.top{display:flex;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto;padding:18px 20px 10px}
+.brand{font-family:var(--serif);font-size:1.4rem;letter-spacing:.02em}
+.brand span{color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--muted);font-size:.9rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.linkbtn:hover{color:var(--ink)}
+.progress-wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,#d2b08f,var(--accent));border-radius:4px;transition:width .35s ease}
+.steplabel{font-size:.75rem;color:var(--muted);margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
+main{max-width:980px;margin:0 auto;padding:14px 20px 30px}
+.head{margin:8px 0 20px}
+.head h2{font-size:clamp(1.65rem,4.2vw,2.3rem);line-height:1.15}
+.head p{color:var(--muted);margin:8px 0 0;max-width:660px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 12px 13px;text-align:center;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:#d8c6b2;transform:translateY(-1px)}
+.card:focus-visible,.swatch:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(156,118,83,.15),0 8px 20px rgba(80,55,30,.08)}
+.card.sel::after{content:"✓";position:absolute;top:8px;right:9px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.72rem;line-height:22px}
+.card svg{width:100%;height:96px;display:block;margin:0 auto 8px}
+.card h3{font-size:1.1rem}
+.card p{margin:4px 0 0;font-size:.82rem;color:var(--muted);line-height:1.35}
+.tag{display:inline-block;font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;background:var(--soft);color:var(--accent-ink);padding:2px 8px;border-radius:20px;margin-top:7px;font-family:var(--sans)}
+.tag.warn{background:var(--warn);color:#9a5b3c}
+.tip{background:var(--soft);border-radius:12px;padding:12px 15px;font-size:.92rem;margin:16px 0;color:#5a4a3c}
+.tip b{color:var(--accent-ink)}
+.tip.warn{background:var(--warn)}
+.section-title{font-family:var(--serif);font-size:1.25rem;margin:26px 0 12px}
+.rec{display:inline-flex;align-items:center;gap:6px;background:none;border:1px dashed #cdb8a2;color:var(--accent-ink);border-radius:30px;padding:7px 14px;font-size:.88rem;cursor:pointer;margin-top:6px}
+.rec:hover{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.preview{background:radial-gradient(circle at 50% 40%,#fff 0,#f5eee6 70%);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.preview svg{width:100%;height:340px;display:block}
+.preview .cap{font-size:.85rem;color:var(--muted);margin:4px 0 6px}
+.bignum{font-family:var(--serif);font-size:3rem;line-height:1}
+.bignum small{font-size:1.2rem;color:var(--muted)}
+.dims{color:var(--muted);margin:4px 0 14px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.range-ends{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip.sel{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
+/* color */
+.cbar{height:10px;border-radius:10px;background:linear-gradient(90deg,#eaf3fd,#f7f7f3 45%,#f6ebcd 80%,#eed9a6);margin:0 0 14px;border:1px solid var(--line)}
+.cgroups{display:grid;grid-template-columns:3fr 2fr 2fr 1.25fr;gap:10px}
+.cgroup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.cgroup.sweet{border-color:#d6bfa5;background:#fffdf9}
+.cg-head{font-size:.85rem;color:var(--muted);min-height:44px}
+.cg-head b{display:block;font-family:var(--serif);font-weight:500;font-size:1.05rem;color:var(--ink)}
+.cg-sw{display:flex;gap:6px;margin:8px 0}
+.swatch{flex:1;min-width:0;background:none;border:1.5px solid transparent;border-radius:12px;padding:6px 2px 4px;cursor:pointer;text-align:center}
+.swatch:hover{background:var(--bg)}
+.swatch.sel{border-color:var(--accent);background:var(--soft)}
+.swatch svg{width:100%;height:46px;display:block}
+.swatch span{font-family:var(--serif);font-size:1.15rem}
+.cgroup p{font-size:.8rem;color:var(--muted);margin:0;line-height:1.35}
+/* forms */
+.field{margin:0 0 22px}
+.field label.lbl{display:block;font-family:var(--serif);font-size:1.15rem;margin-bottom:8px}
+select,textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{min-height:110px;resize:vertical}
+.check{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);margin-top:6px}
+.check input{accent-color:var(--accent);width:17px;height:17px}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(250,247,243,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+.nav-inner{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center}
+.nav .hint{font-size:.82rem;color:var(--muted);margin-left:auto}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:30px;padding:10px 22px;cursor:pointer;font-weight:500}
+.btn:hover:not(:disabled){border-color:#cdb8a2}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent-ink);border-color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav .spacer{flex:1}
+/* badge */
+#badge{position:fixed;right:16px;bottom:82px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:40px;padding:5px 16px 5px 5px;box-shadow:0 6px 18px rgba(80,55,30,.1);z-index:19;max-width:calc(100vw - 32px)}
+#badge .ico{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff,#f3ebe1);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
+#badge .ico svg{width:56px;height:40px}
+#badge small{display:block;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+#badge b{font-family:var(--serif);font-weight:500;font-size:.98rem;white-space:nowrap}
+#badge[hidden]{display:none}
+/* summary */
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px;align-items:start}
+.sum .preview svg{height:auto;aspect-ratio:32/22}
+.sum-cap{font-family:var(--serif);font-size:1.15rem;margin:8px 4px 4px}
+table.picks{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.picks th,table.picks td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.95rem}
+table.picks tr:last-child th,table.picks tr:last-child td{border-bottom:0}
+table.picks th{font-weight:500;color:var(--muted);width:34%;font-size:.85rem}
+table.picks td.e{width:1%;white-space:nowrap;text-align:right}
+table.picks td .sub{display:block;font-size:.8rem;color:var(--muted)}
+.edit{background:none;border:0;color:var(--accent);cursor:pointer;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;padding:0}
+.notes-list{margin:14px 0 0;padding:0 0 0 18px;font-size:.9rem;color:#5a4a3c}
+.notes-list li{margin:4px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.print-head,.print-sub{display:none}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#2f2a26;color:#fff;padding:9px 18px;border-radius:30px;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s;z-index:30}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:760px){
+  .two,.sum{grid-template-columns:1fr}
+  .preview svg{height:260px}
+  .cgroups{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .card svg{height:80px}
+  #badge{bottom:76px;right:10px}
+  #badge b{font-size:.88rem}
+}
+@media (max-width:420px){
+  .grid,.grid.wide,.grid.three{grid-template-columns:1fr 1fr}
+  .nav-inner{padding:10px 14px}
+  .btn{padding:10px 16px}
+  .nav .hint{display:none}
+}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;padding:0;font-size:11pt}
+  header.top,.progress-wrap,.nav,#badge,#toast,.actions,.edit,table.picks td.e,.head p{display:none!important}
+  main{padding:0;max-width:none}
+  .print-head{display:block;font-family:var(--serif);font-size:20pt;margin:0 0 2mm}
+  .print-sub{display:block;color:#777;font-size:9pt;margin-bottom:5mm}
+  .head,.sum-cap{display:none}
+  .sum{grid-template-columns:38% 1fr;gap:6mm}
+  .preview{border:1px solid #ddd;background:#fff;padding:2mm}
+  .sum .preview svg{max-height:62mm}
+  table.picks th,table.picks td{padding:4px 8px;font-size:9.5pt}
+  .notes-list{font-size:9pt}
+  .sum,table.picks,.preview{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
+
+<header class="top">
+  <div class="brand">Find your <span>ring</span></div>
+  <button class="linkbtn" data-act="restart">Start over</button>
+</header>
+<div class="progress-wrap">
+  <div class="progress"><div id="bar"></div></div>
+  <div class="steplabel" id="steplabel"></div>
+</div>
+
+<main id="screen"></main>
+
+<div id="badge" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="btn" data-act="back" id="backBtn">Back</button>
+    <span class="spacer"></span>
+    <span class="hint" id="hint"></span>
+    <button class="btn" data-act="tosummary" id="sumBtn" hidden>Back to summary</button>
+    <button class="btn primary" data-act="next" id="nextBtn">Next</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------------- Data ---------------- */
+const KEY = 'diamondPicker.v1';
+
+// w × h = approx face-up mm at 1 ct (h is the long axis, worn north–south)
+const SHAPES = [
+  { id: 'round',    name: 'Round',    tip: 'Classic circle, maximum sparkle',                  w: 6.5, h: 6.5 },
+  { id: 'oval',     name: 'Oval',     tip: 'Elongated round; looks bigger for its carat',      w: 5.7, h: 7.7 },
+  { id: 'cushion',  name: 'Cushion',  tip: 'Square/rectangle with soft corners; vintage feel', w: 5.9, h: 6.3 },
+  { id: 'princess', name: 'Princess', tip: 'Sharp-cornered square; modern',                    w: 5.5, h: 5.5 },
+  { id: 'emerald',  name: 'Emerald',  tip: 'Long rectangle with step facets; hall-of-mirrors look', w: 5.0, h: 7.0 },
+  { id: 'radiant',  name: 'Radiant',  tip: 'Rectangle with trimmed corners and brilliant sparkle', w: 5.3, h: 6.6 },
+  { id: 'pear',     name: 'Pear',     tip: 'Teardrop',                                         w: 5.2, h: 7.7 },
+  { id: 'marquise', name: 'Marquise', tip: 'Football shape; biggest look per carat',           w: 5.0, h: 10.0 },
+  { id: 'asscher',  name: 'Asscher',  tip: 'Square step cut; art deco',                        w: 5.5, h: 5.5 },
+  { id: 'heart',    name: 'Heart',    tip: 'Best at 1 ct and up',                              w: 6.5, h: 6.0 }
+];
+const SHAPE = Object.fromEntries(SHAPES.map(s => [s.id, s]));
+const STEP_CUTS = new Set(['emerald', 'asscher']);
+const POINTED = { pear: [-90], marquise: [-90, 90], heart: [90] };
+const CORNERED = new Set(['princess', 'radiant', 'emerald', 'asscher']);
+
+const COLOR_GROUPS = [
+  { range: 'D–F', name: 'Colorless', grades: ['D', 'E', 'F'], desc: 'Icy, pure white. Top tier — hard to tell from G–H once set.' },
+  { range: 'G–H', name: 'Near-colorless', grades: ['G', 'H'], sweet: true, desc: 'Looks white to nearly everyone, face-up and set. Best value.' },
+  { range: 'I–J', name: 'Faint warmth', grades: ['I', 'J'], desc: 'A hint of warmth, mostly seen side by side. Lovely in yellow or rose gold.' },
+  { range: 'K+', name: 'Yellowish', grades: ['K'], desc: 'Noticeable warm tint; a soft vintage glow.' }
+];
+const TINT = {
+  X: ['#f2f5f8', '#d3dbe3'],
+  D: ['#eef6ff', '#cadcee'], E: ['#f1f7fd', '#d0dde9'], F: ['#f4f7f9', '#d6dee4'],
+  G: ['#f7f7f2', '#dcdcd2'], H: ['#f8f4e8', '#e0d9c5'],
+  I: ['#f8efda', '#e2d3ae'], J: ['#f6e9c9', '#ddc89a'],
+  K: ['#f3dfb2', '#d6bb80']
+};
+
+const CLARITY = [
+  { id: 'FL/IF', desc: 'Flawless — nothing visible even at 10× magnification. Very rare.' },
+  { id: 'VVS1', desc: 'Very, very slightly included: minuscule specks, extremely hard to find at 10×.' },
+  { id: 'VVS2', desc: 'Very, very slightly included: minuscule specks, very hard to find at 10×.' },
+  { id: 'VS1', desc: 'Very slightly included: minor inclusions, hard to spot at 10×. Invisible to the eye.' },
+  { id: 'VS2', desc: 'Very slightly included: minor inclusions you can find at 10×. Eye-clean.' },
+  { id: 'SI1', desc: 'Slightly included: noticeable at 10×, often still eye-clean (ask to confirm).' },
+  { id: 'SI2', desc: 'Slightly included: inclusions may be visible to the eye, especially in bigger stones.' },
+  { id: 'I1–I3', desc: 'Included: inclusions you can see with the naked eye; can dull sparkle.' }
+];
+const CLARITY_ORDER = CLARITY.map(c => c.id);
+const SPECKS = {
+  'FL/IF': [],
+  VVS1: [[.3, -.25, .06, .2]],
+  VVS2: [[.3, -.25, .07, .25], [-.35, .3, .06, .22]],
+  VS1: [[.3, -.25, .09, .35], [-.35, .3, .08, .32]],
+  VS2: [[.3, -.25, .1, .4], [-.35, .3, .1, .4], [.05, .45, .08, .35]],
+  SI1: [[.3, -.25, .14, .5], [-.35, .3, .13, .5], [.05, .45, .12, .45]],
+  SI2: [[.3, -.25, .17, .6], [-.35, .3, .16, .6], [.05, .45, .15, .55], [-.15, -.45, .14, .55]],
+  'I1–I3': [[.3, -.25, .24, .75], [-.35, .3, .22, .72], [.05, .45, .2, .7], [-.15, -.45, .2, .7], [.45, .15, .18, .7], [-.5, -.1, .17, .65]]
+};
+
+const CUTS = [
+  { id: 'ideal', name: 'Ideal / Excellent', desc: 'Top light return — cut is what makes a diamond sparkle.', stars: 6 },
+  { id: 'verygood', name: 'Very Good', desc: 'Close behind; a touch less lively, a little easier on the budget.', stars: 3 },
+  { id: 'good', name: 'Good', desc: 'Noticeably less brilliance. Usually worth skipping.', stars: 1, dull: true }
+];
+
+const SETTINGS = [
+  { id: 'solitaire', name: 'Solitaire', tip: 'One stone on a simple band. Timeless; all eyes on the diamond.' },
+  { id: 'pave', name: 'Pavé band', tip: 'Tiny diamonds set along the band for extra sparkle.' },
+  { id: 'halo', name: 'Halo', tip: 'A ring of small diamonds around the center; looks bigger.' },
+  { id: 'hidden', name: 'Hidden halo', tip: 'Little diamonds tucked under the stone — a secret from the side.' },
+  { id: 'three', name: 'Three-stone', tip: 'Past, present, future: a center stone with two side stones.' },
+  { id: 'bezel', name: 'Bezel', tip: 'A smooth metal rim hugs the stone. Sleek and very secure.' },
+  { id: 'cathedral', name: 'Cathedral', tip: 'Graceful arches lift the stone up from the band.' },
+  { id: 'vintage', name: 'Vintage / milgrain', tip: 'Beaded milgrain edges and engraving; heirloom feel.' }
+];
+const SETTING = Object.fromEntries(SETTINGS.map(s => [s.id, s]));
+
+const PRONG_STYLES = [
+  { id: 'claw', name: 'Claw', tip: 'Tapered, pointed tips. Delicate and elegant.' },
+  { id: 'round', name: 'Round', tip: 'Smooth, rounded beads. Classic and snag-free.' },
+  { id: 'vtip', name: 'V-tip', tip: 'A metal V that guards points and corners.' }
+];
+const PRONG_STYLE = Object.fromEntries(PRONG_STYLES.map(s => [s.id, s]));
+
+const METALS = [
+  { id: 'platinum', name: 'Platinum', tip: 'Naturally white, dense and hypoallergenic; develops a soft patina.' },
+  { id: 'white', name: 'White gold', tip: 'Bright white with rhodium plating (refreshed every few years).' },
+  { id: 'yellow', name: 'Yellow gold', tip: 'Warm and classic; makes the diamond glow a touch warmer.' },
+  { id: 'rose', name: 'Rose gold', tip: 'Romantic pink blush; vintage meets modern.' }
+];
+const METAL = Object.fromEntries(METALS.map(m => [m.id, m]));
+const GOLD = new Set(['white', 'yellow', 'rose']);
+const METAL_GRAD = {
+  none: ['#f4f4f5', '#d0d1d4', '#a5a7ac'],
+  platinum: ['#f6f7f8', '#cfd3d8', '#a3a9b0'],
+  white: ['#f9f8f3', '#dad6cb', '#b2ad9f'],
+  yellow: ['#fcebb0', '#e1bb57', '#ad8327'],
+  rose: ['#f9d8ca', '#dfa38c', '#b47263']
+};
+
+const STEPS = ['Shape', 'Carat', 'Color', 'Clarity', 'Cut', 'Setting', 'Prongs', 'Metal', 'Extras', 'Summary'];
+const LAST = STEPS.length - 1;
+
+const DEFAULT = {
+  step: 0, shape: null, carat: 1.0, color: null, clarity: null, cut: null,
+  setting: null, prongCount: null, prongStyle: null, metal: null, karat: null,
+  ringSize: '', notes: '', fromSummary: false
+};
+
+/* ---------------- State ---------------- */
+let st = Object.assign({}, DEFAULT);
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (saved && typeof saved === 'object') st = Object.assign({}, DEFAULT, saved);
+} catch (e) { /* storage unavailable or corrupt */ }
+st.carat = clampNum(+st.carat || 1, 0.5, 4);
+st.step = clampNum(+st.step || 0, 0, LAST);
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
+}
+function clampNum(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ---------------- Geometry ---------------- */
+const TAU = Math.PI * 2;
+const f2 = n => +n.toFixed(2);
+const fp = p => f2(p[0]) + ' ' + f2(p[1]);
+
+function sample(fn, n) { const p = []; for (let i = 0; i < n; i++) p.push(fn(i / n * TAU)); return p; }
+function fitBox(pts, rx, ry) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sx = 2 * rx / (x1 - x0), sy = 2 * ry / (y1 - y0);
+  return pts.map(([x, y]) => [(x - cx) * sx, (y - cy) * sy]);
+}
+function trimmed(rx, ry, c) {
+  return [[-rx + c, -ry], [rx - c, -ry], [rx, -ry + c], [rx, ry - c], [rx - c, ry], [-rx + c, ry], [-rx, ry - c], [-rx, -ry + c]];
+}
+let heartUnit = null;
+function heartBase() {
+  if (heartUnit) return heartUnit;
+  const r = .52, C = [.48, -.3], P = [0, 1];
+  const dx = C[0] - P[0], dy = C[1] - P[1], D = Math.hypot(dx, dy), L = Math.sqrt(D * D - r * r);
+  const phi = Math.atan2(dy, dx), al = Math.asin(r / D);
+  let T = null;
+  for (const s of [1, -1]) { const a = phi + s * al; const q = [P[0] + L * Math.cos(a), P[1] + L * Math.sin(a)]; if (!T || q[0] > T[0]) T = q; }
+  const right = [];
+  for (let i = 0; i < 24; i++) { const k = i / 24; right.push([P[0] + (T[0] - P[0]) * k, P[1] + (T[1] - P[1]) * k]); }
+  const aT = Math.atan2(T[1] - C[1], T[0] - C[0]);
+  let aN = Math.atan2(-.5 - C[1], 0 - C[0]);
+  while (aN > aT) aN -= TAU;
+  for (let i = 0; i <= 60; i++) { const a = aT + (aN - aT) * i / 60; right.push([C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]); }
+  const left = right.slice(1, -1).reverse().map(([x, y]) => [-x, y]);
+  heartUnit = right.concat(left);
+  return heartUnit;
+}
+const outlineCache = new Map();
+function outline(id, rx, ry) {
+  const key = id + '|' + rx.toFixed(3) + '|' + ry.toFixed(3);
+  if (outlineCache.has(key)) return outlineCache.get(key);
+  const m = Math.min(rx, ry);
+  let p;
+  switch (id) {
+    case 'cushion': {
+      const g = v => Math.sign(v) * Math.pow(Math.abs(v), .5);
+      p = sample(t => [rx * g(Math.cos(t)), ry * g(Math.sin(t))], 240); break;
+    }
+    case 'princess': p = [[-rx, -ry], [rx, -ry], [rx, ry], [-rx, ry]]; break;
+    case 'radiant': p = trimmed(rx, ry, m * .24); break;
+    case 'emerald': p = trimmed(rx, ry, m * .3); break;
+    case 'asscher': p = trimmed(rx, ry, m * .42); break;
+    case 'pear': p = fitBox(sample(t => [Math.sin(t) * Math.sin(t / 2), -Math.cos(t)], 200), rx, ry); break;
+    case 'marquise': p = sample(t => [rx * Math.sin(t) * Math.abs(Math.sin(t)), -ry * Math.cos(t)], 200); break;
+    case 'heart': p = fitBox(heartBase(), rx, ry); break;
+    default: p = sample(t => [rx * Math.cos(t), ry * Math.sin(t)], 160);
+  }
+  outlineCache.set(key, p);
+  return p;
+}
+function rayHit(pts, ang) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  let best = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const ex = b[0] - a[0], ey = b[1] - a[1];
+    const det = ex * dy - dx * ey;
+    if (Math.abs(det) < 1e-12) continue;
+    const t = (ex * a[1] - a[0] * ey) / det;
+    const u = (dx * a[1] - dy * a[0]) / det;
+    if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && t < best) best = t;
+  }
+  if (!isFinite(best)) best = 0;
+  return [dx * best, dy * best];
+}
+const sc = (p, k) => [p[0] * k, p[1] * k];
+function polyD(pts) { return 'M' + pts.map(fp).join('L') + 'Z'; }
+
+function brilliantFacets(pts) {
+  const n = 8, off = -Math.PI / 2, T = [], S = [], O = [], M = [];
+  for (let i = 0; i < n; i++) {
+    const a = off + i * TAU / n;
+    const o = rayHit(pts, a); O.push(o); T.push(sc(o, .5));
+    const m = rayHit(pts, a + Math.PI / n); M.push(m); S.push(sc(m, .8));
+  }
+  let d = 'M' + T.map(fp).join('L') + 'Z';
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    d += 'M' + fp(T[i]) + 'L' + fp(S[i]) + 'L' + fp(T[j]);
+    d += 'M' + fp(O[i]) + 'L' + fp(S[i]) + 'L' + fp(O[j]);
+    d += 'M' + fp(S[i]) + 'L' + fp(M[i]);
+  }
+  return d;
+}
+function stepFacets(pts) {
+  let d = '';
+  const rings = [.8, .6, .4];
+  for (const k of rings) d += polyD(pts.map(p => sc(p, k)));
+  const inner = pts.map(p => sc(p, rings[rings.length - 1]));
+  pts.forEach((p, i) => { d += 'M' + fp(p) + 'L' + fp(inner[i]); });
+  return d;
+}
+function diamondMarkup(id, rx, ry, fill, sw) {
+  const pts = outline(id, rx, ry);
+  const facets = STEP_CUTS.has(id) ? stepFacets(pts) : brilliantFacets(pts);
+  return '<path d="' + polyD(pts) + '" fill="' + fill + '" stroke="#8b97a4" stroke-width="' + sw + '" stroke-linejoin="round"/>' +
+    '<path d="' + facets + '" fill="none" stroke="#a3b2c0" stroke-width="' + f2(sw * .6) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+function densify(pts, step) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+  }
+  return out;
+}
+function offsetPts(pts, d) {
+  const q = densify(pts, .25), n = q.length;
+  let A = 0;
+  for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; }
+  const s = A > 0 ? 1 : -1;
+  return q.map((p, i) => {
+    const a = q[(i - 1 + n) % n], b = q[(i + 1) % n];
+    const tx = b[0] - a[0], ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1;
+    return [p[0] + s * ty / L * d, p[1] - s * tx / L * d];
+  });
+}
+function dotsAlong(pts, sp) {
+  const n = pts.length, seg = [];
+  let L = 0;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push(l); L += l; }
+  const cnt = Math.max(6, Math.round(L / sp)), step = L / cnt, out = [];
+  let i = 0, acc = 0;
+  for (let k = 0; k < cnt; k++) {
+    const target = k * step;
+    while (i < n - 1 && acc + seg[i] < target) { acc += seg[i]; i++; }
+    const a = pts[i], b = pts[(i + 1) % n], f = seg[i] ? (target - acc) / seg[i] : 0;
+    out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+  }
+  const kept = [];
+  for (const p of out) if (kept.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > sp * .7)) kept.push(p);
+  return kept;
+}
+function dims(shape, carat) {
+  const s = SHAPE[shape] || SHAPE.round, k = Math.cbrt(carat);
+  return { w: s.w * k, h: s.h * k };
+}
+function dimsText(shape, carat) {
+  const { w, h } = dims(shape, carat);
+  return Math.abs(w - h) < 0.15 ? '≈ ' + w.toFixed(1) + ' mm across' : '≈ ' + h.toFixed(1) + ' × ' + w.toFixed(1) + ' mm';
+}
+function cardShape(id, fill) {
+  const s = SHAPE[id], k = 8 / Math.max(s.w, s.h);
+  return '<svg viewBox="-5 -5 10 10" aria-hidden="true">' + diamondMarkup(id, s.w * k / 2, s.h * k / 2, fill, .1) + '</svg>';
+}
+
+/* ---------------- Ring drawing (units = mm) ---------------- */
+const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+function smallGem(x, y, r) {
+  return '<circle cx="' + f2(x) + '" cy="' + f2(y) + '" r="' + r + '" fill="url(#g-s)" stroke="#97a5b2" stroke-width=".05"/>';
+}
+function prongsMarkup(id, pts, rx, ry, count, style, M, z) {
+  const params = count === 6 ? [30, 90, 150, 210, 270, 330] : [45, 135, 225, 315];
+  let list = params.map(a => { const r = a * Math.PI / 180; return { a: Math.atan2(ry * Math.sin(r), rx * Math.cos(r)), v: style === 'vtip' && CORNERED.has(id) }; });
+  if (style === 'vtip' && POINTED[id]) {
+    POINTED[id].forEach(deg => {
+      const a = deg * Math.PI / 180;
+      list = list.filter(p => angDiff(p.a, a) > .5);
+      list.push({ a, v: true });
+    });
+  }
+  let out = '';
+  const edge = 'stroke="rgba(70,45,25,.35)" stroke-width=".05"';
+  for (const { a, v } of list) {
+    const p = rayHit(pts, a), L = Math.hypot(p[0], p[1]) || 1, u = [p[0] / L, p[1] / L], n = [-u[1], u[0]];
+    const at = (du, dn) => [p[0] + u[0] * du * z + n[0] * dn * z, p[1] + u[1] * du * z + n[1] * dn * z];
+    if (v) {
+      const poly = [at(.45, 0), at(-.85, .85), at(-.95, .5), at(-.15, 0), at(-.95, -.5), at(-.85, -.85)];
+      out += '<path d="' + polyD(poly) + '" fill="' + M + '" ' + edge + ' stroke-linejoin="round"/>';
+    } else if (style === 'round') {
+      const c = at(.08, 0);
+      out += '<circle cx="' + f2(c[0]) + '" cy="' + f2(c[1]) + '" r="' + f2(.42 * z) + '" fill="' + M + '" ' + edge + '/>';
+    } else {
+      const c = at(.05, 0), deg = f2(Math.atan2(u[1], u[0]) * 180 / Math.PI);
+      out += '<ellipse cx="' + f2(c[0]) + '" cy="' + f2(c[1]) + '" rx="' + f2(.62 * z) + '" ry="' + f2(.34 * z) + '" transform="rotate(' + deg + ' ' + f2(c[0]) + ' ' + f2(c[1]) + ')" fill="' + M + '" ' + edge + '/>';
+    }
+  }
+  return out;
+}
+function fingerMarkup() {
+  return '<rect x="9.8" y="-17" width="16" height="60" rx="8" fill="url(#skin)" opacity=".85"/>' +
+    '<rect x="-25.8" y="-14" width="16" height="60" rx="8" fill="url(#skin)" opacity=".85"/>' +
+    '<rect x="-8.6" y="-21.5" width="17.2" height="64" rx="8.6" fill="url(#skin)"/>' +
+    '<path d="M-4.6 -13.4L-4.9 -17.6Q-4.9 -20.4 0 -20.6Q4.9 -20.4 4.9 -17.6L4.6 -13.4Q0 -11.6 -4.6 -13.4Z" fill="#efcdbf" stroke="#dcae9c" stroke-width=".14"/>' +
+    '<path d="M-4.75 -18.6Q-4.6 -20.3 0 -20.45Q4.6 -20.3 4.75 -18.6Q0 -19.4 -4.75 -18.6Z" fill="#f8e8df" opacity=".9"/>' +
+    '<path d="M-2.6 -17.8Q-2.4 -15.4 -2.3 -14.2" stroke="#fff" stroke-width=".5" stroke-linecap="round" opacity=".35" fill="none"/>' +
+    '<path d="M-4.9 -13.2Q0 -11.1 4.9 -13.2" stroke="#d9a890" stroke-width=".16" fill="none" opacity=".7"/>' +
+    '<path d="M-3.8 -7.6q3.8 1 7.6 0M-3 -6.6q3 .8 6 0" stroke="#d6a68c" stroke-width=".18" fill="none" stroke-linecap="round" opacity=".7"/>';
+}
+function opt(o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : st[k]; }
+
+function ringSVG(o) {
+  o = o || {};
+  const shape = opt(o, 'shape') || 'round';
+  const carat = opt(o, 'carat');
+  const setting = opt(o, 'setting') || 'solitaire';
+  const metal = opt(o, 'metal') || 'none';
+  const pc = opt(o, 'prongCount') || 4;
+  const ps = opt(o, 'prongStyle') || 'claw';
+  const M = 'url(#m-' + metal + ')', G = 'url(#g-' + (st.color || 'X') + ')';
+  const { w, h } = dims(shape, carat), rx = w / 2, ry = h / 2;
+  const pts = outline(shape, rx, ry);
+  const finger = !!o.finger;
+  let vb;
+  if (finger) vb = [-15, -24, 30, 38];
+  else {
+    let ex = rx + 2.4;
+    const ey = ry + 2.4;
+    if (setting === 'three') ex = rx * 2.24 + 2.2;
+    const W = Math.max(16, 2 * ex, 2 * ey * 32 / 22), H = W * 22 / 32;
+    vb = [-W / 2, -H / 2, W, H];
+  }
+  const bw = (setting === 'pave' || setting === 'vintage') ? 2.4 : 2.0;
+  const cy = finger ? 3 : 0;
+  const bx0 = finger ? -8.6 : vb[0] - 1, bx1 = finger ? 8.6 : vb[0] + vb[2] + 1;
+  let s = finger ? fingerMarkup() : '';
+
+  // band
+  s += '<rect x="' + f2(bx0) + '" y="' + f2(cy - bw / 2) + '" width="' + f2(bx1 - bx0) + '" height="' + bw + '" fill="' + M + '" stroke="rgba(70,45,25,.25)" stroke-width=".06"/>';
+  if (setting === 'pave') {
+    for (let x = bx0 + .6; x < bx1; x += 1.0) if (Math.abs(x) > rx + .8) s += smallGem(x, cy, .42);
+  }
+  if (setting === 'vintage') {
+    for (let x = bx0; x < bx1; x += .42) {
+      if (Math.abs(x) < rx * .5) continue;
+      s += '<circle cx="' + f2(x) + '" cy="' + f2(cy - bw / 2 + .17) + '" r=".13" fill="' + M + '" stroke="rgba(70,45,25,.35)" stroke-width=".04"/>';
+      s += '<circle cx="' + f2(x) + '" cy="' + f2(cy + bw / 2 - .17) + '" r=".13" fill="' + M + '" stroke="rgba(70,45,25,.35)" stroke-width=".04"/>';
+    }
+    for (let x = rx + 2; x < bx1; x += 2.4) {
+      for (const sx of [x, -x]) s += '<path d="M' + f2(sx - .8) + ' ' + cy + 'c.3 -.55 .7 -.55 .8 0s.5 .55 .8 0" fill="none" stroke="rgba(70,45,25,.45)" stroke-width=".09" stroke-linecap="round"/>';
+    }
+  }
+  if (finger) s += '<rect x="-8.6" y="' + f2(cy - bw / 2) + '" width="17.2" height="' + bw + '" fill="url(#bandShade)"/>';
+
+  s += '<g transform="translate(0 ' + cy + ')">';
+  if (setting === 'cathedral') {
+    const sx = rx + 5.5, hb = bw / 2;
+    s += '<path d="M' + f2(-sx) + ' ' + -hb + 'Q' + f2(-rx * .9) + ' ' + -hb + ' ' + f2(-rx * .55) + ' ' + f2(-ry * .8) +
+      'L' + f2(rx * .55) + ' ' + f2(-ry * .8) + 'Q' + f2(rx * .9) + ' ' + -hb + ' ' + f2(sx) + ' ' + -hb +
+      'L' + f2(sx) + ' ' + hb + 'Q' + f2(rx * .9) + ' ' + hb + ' ' + f2(rx * .55) + ' ' + f2(ry * .8) +
+      'L' + f2(-rx * .55) + ' ' + f2(ry * .8) + 'Q' + f2(-rx * .9) + ' ' + hb + ' ' + f2(-sx) + ' ' + hb + 'Z" fill="' + M + '" stroke="rgba(70,45,25,.3)" stroke-width=".07"/>';
+    s += '<path d="M' + f2(-sx + 1) + ' 0Q' + f2(-rx * 1.1) + ' 0 ' + f2(-rx * .7) + ' ' + f2(-ry * .45) + 'M' + f2(sx - 1) + ' 0Q' + f2(rx * 1.1) + ' 0 ' + f2(rx * .7) + ' ' + f2(-ry * .45) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".18" stroke-linecap="round"/>';
+  }
+  if (setting === 'halo') {
+    s += '<path d="' + polyD(offsetPts(pts, 1.55)) + '" fill="' + M + '" stroke="rgba(70,45,25,.3)" stroke-width=".07"/>';
+    for (const p of dotsAlong(offsetPts(pts, .92), .95)) s += smallGem(p[0], p[1], .42);
+  }
+  if (setting === 'vintage') {
+    s += '<path d="' + polyD(offsetPts(pts, 1.0)) + '" fill="' + M + '" stroke="rgba(70,45,25,.3)" stroke-width=".07"/>';
+    for (const p of dotsAlong(offsetPts(pts, .82), .42)) s += '<circle cx="' + f2(p[0]) + '" cy="' + f2(p[1]) + '" r=".14" fill="' + M + '" stroke="rgba(70,45,25,.35)" stroke-width=".04"/>';
+  }
+  if (setting === 'hidden') {
+    for (const p of dotsAlong(offsetPts(pts, .15), .8)) s += smallGem(p[0], p[1], .36);
+  }
+  if (setting === 'three') {
+    const k = .62, srx = rx * k, sry = ry * k, spts = outline(shape, srx, sry);
+    for (const dir of [-1, 1]) {
+      const x = dir * (rx + srx + .45);
+      s += '<g transform="translate(' + f2(x) + ' 0)">' +
+        '<path d="' + polyD(spts) + '" transform="translate(.2 .28)" fill="#3a2a1a" opacity=".12"/>' +
+        diamondMarkup(shape, srx, sry, G, .08) +
+        prongsMarkup(shape, spts, srx, sry, 4, ps === 'vtip' ? 'claw' : ps, M, .75) + '</g>';
+    }
+  }
+  s += '<path d="' + polyD(pts) + '" transform="translate(.25 .35)" fill="#3a2a1a" opacity=".13"/>';
+  s += diamondMarkup(shape, rx, ry, G, .1);
+  if (setting === 'bezel') {
+    s += '<path d="' + polyD(offsetPts(pts, .38)) + '" fill="none" stroke="' + M + '" stroke-width=".95" stroke-linejoin="round"/>';
+    s += '<path d="' + polyD(offsetPts(pts, .86)) + '" fill="none" stroke="rgba(70,45,25,.3)" stroke-width=".06"/>';
+  } else {
+    s += prongsMarkup(shape, pts, rx, ry, pc, ps, M, 1);
+  }
+  s += '</g>';
+  return '<svg viewBox="' + vb.map(f2).join(' ') + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"' + (o.id ? ' id="' + o.id + '"' : '') + '>' + s + '</svg>';
+}
+
+function buildDefs() {
+  let d = '';
+  for (const [k, [a, b, c]] of Object.entries(METAL_GRAD)) {
+    d += '<linearGradient id="m-' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset=".55" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></linearGradient>';
+    d += '<radialGradient id="mr-' + k + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + a + '"/><stop offset=".6" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></radialGradient>';
+  }
+  for (const [k, [a, b]] of Object.entries(TINT)) {
+    d += '<radialGradient id="g-' + k + '" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></radialGradient>';
+  }
+  d += '<radialGradient id="g-s" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e1e8"/></radialGradient>';
+  d += '<linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2b89b"/><stop offset=".35" stop-color="#f1d3bd"/><stop offset=".65" stop-color="#f1d3bd"/><stop offset="1" stop-color="#e2b89b"/></linearGradient>';
+  d += '<linearGradient id="bandShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>';
+  document.getElementById('defs').innerHTML = d;
+}
+
+/* ---------------- Helpers for screens ---------------- */
+function head(title, sub) { return '<div class="head"><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'; }
+function card(key, val, inner, sel, extra) {
+  return '<button class="card' + (sel ? ' sel' : '') + '" data-set="' + key + '" data-val="' + esc(val) + '"' + (extra || '') + ' aria-pressed="' + !!sel + '">' + inner + '</button>';
+}
+function colorGroupOf(g) { return COLOR_GROUPS.find(c => c.grades.includes(g)); }
+function clarityRank(c) { return CLARITY_ORDER.indexOf(c); }
+function shapeName() { return st.shape ? SHAPE[st.shape].name : ''; }
+function sparkleSVG(n, dull) {
+  const id = st.shape || 'round', s = SHAPE[id], k = 7.6 / Math.max(s.w, s.h), rx = s.w * k / 2, ry = s.h * k / 2;
+  let out = diamondMarkup(id, rx, ry, 'url(#g-' + (st.color || 'X') + ')', .1);
+  if (dull) out += '<path d="' + polyD(outline(id, rx, ry)) + '" fill="#7d838b" opacity=".2"/>';
+  const spots = [[-.45, -.5, 1], [.55, -.2, .8], [-.1, .5, .9], [.35, .55, .6], [-.6, .15, .7], [.15, -.7, .6]];
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = spots[i], cx = x * rx, cy = y * ry, a = z, b = z * .22;
+    out += '<path d="M' + f2(cx) + ' ' + f2(cy - a) + 'L' + f2(cx + b) + ' ' + f2(cy - b) + 'L' + f2(cx + a) + ' ' + f2(cy) + 'L' + f2(cx + b) + ' ' + f2(cy + b) + 'L' + f2(cx) + ' ' + f2(cy + a) + 'L' + f2(cx - b) + ' ' + f2(cy + b) + 'L' + f2(cx - a) + ' ' + f2(cy) + 'L' + f2(cx - b) + ' ' + f2(cy - b) + 'Z" fill="#fff" stroke="#b5c6d6" stroke-width=".06"/>';
+  }
+  return '<svg viewBox="-5 -5 10 10" aria-hidden="true">' + out + '</svg>';
+}
+function claritySVG(grade) {
+  const id = st.shape || 'round', s = SHAPE[id], k = 8 / Math.max(s.w, s.h), rx = s.w * k / 2, ry = s.h * k / 2;
+  let out = diamondMarkup(id, rx, ry, 'url(#g-' + (st.color || 'X') + ')', .1);
+  const m = Math.min(rx, ry);
+  for (const [x, y, r, op] of SPECKS[grade]) out += '<circle cx="' + f2(x * m) + '" cy="' + f2(y * m * (ry / m > 1.2 ? 1.4 : 1)) + '" r="' + r + '" fill="#3d3530" opacity="' + op + '"/>';
+  if (grade === 'I1–I3') out += '<path d="M' + f2(-.2 * m) + ' ' + f2(.05 * m) + 'l.5 .3l.35 -.15l.45 .35" stroke="#3d3530" stroke-width=".12" fill="none" opacity=".6"/>';
+  return '<svg viewBox="-5 -5 10 10" aria-hidden="true">' + out + '</svg>';
+}
+
+/* ---------------- Screens ---------------- */
+const screens = {};
+
+screens.Shape = () => {
+  let h = head('Which shape is “the one”?', 'This is the outline of the diamond, seen from above. Tap the one that makes your heart skip.');
+  h += '<div class="grid">';
+  for (const s of SHAPES) h += card('shape', s.id, cardShape(s.id, 'url(#g-X)') + '<h3>' + s.name + '</h3><p>' + s.tip + '</p>', st.shape === s.id);
+  return h + '</div>';
+};
+
+screens.Carat = () => {
+  const chips = [0.7, 0.9, 1.0, 1.5, 1.9, 2.0, 3.0];
+  let h = head('How big?', 'Carat is weight, not width — slide to see it at real-life scale on a ring finger.');
+  h += '<div class="two"><div class="preview"><div id="caratPrev">' + ringSVG({ finger: true }) + '</div>' +
+    '<div class="cap">Shown to scale on a ~17 mm wide ring finger</div></div>';
+  h += '<div class="panel"><div class="bignum"><span id="caratVal">' + st.carat.toFixed(1) + '</span> <small>ct</small></div>' +
+    '<div class="dims" id="caratDims">' + shapeName() + ' · ' + dimsText(st.shape, st.carat) + '</div>' +
+    '<input type="range" id="caratRange" min="0.5" max="4" step="0.1" value="' + st.carat + '" aria-label="Carat weight">' +
+    '<div class="range-ends"><span>0.5 ct</span><span>4.0 ct</span></div>' +
+    '<div class="chips" id="caratChips">' + chips.map(c => '<button class="chip' + (Math.abs(st.carat - c) < .01 ? ' sel' : '') + '" data-set="carat" data-type="num" data-val="' + c + '">' + c.toFixed(1) + '</button>').join('') + '</div>' +
+    '<div class="tip"><b>Tip:</b> Just under a round number (0.9, 1.9 ct) costs noticeably less.</div>' +
+    '<div id="caratNote"></div></div></div>';
+  return h;
+};
+function caratNoteHTML() {
+  return st.shape === 'heart' && st.carat < 1 ? '<div class="tip warn">Hearts read most clearly at <b>1 ct and up</b> — smaller ones can look more like a blob than a heart.</div>' : '';
+}
+function updateCarat() {
+  const v = document.getElementById('caratVal'); if (!v) return;
+  v.textContent = st.carat.toFixed(1);
+  document.getElementById('caratDims').textContent = shapeName() + ' · ' + dimsText(st.shape, st.carat);
+  document.getElementById('caratPrev').innerHTML = ringSVG({ finger: true });
+  document.getElementById('caratNote').innerHTML = caratNoteHTML();
+  document.querySelectorAll('#caratChips .chip').forEach(c => c.classList.toggle('sel', Math.abs(+c.dataset.val - st.carat) < .01));
+}
+
+screens.Color = () => {
+  let h = head('How white?', 'Diamonds are graded from D (icy, colorless) to K and beyond (warmer). The swatches are exaggerated so you can see the trend.');
+  h += '<div class="cbar"></div><div class="cgroups">';
+  const id = st.shape || 'round', s = SHAPE[id], k = 8 / Math.max(s.w, s.h);
+  for (const g of COLOR_GROUPS) {
+    h += '<div class="cgroup' + (g.sweet ? ' sweet' : '') + '"><div class="cg-head"><b>' + g.range + (g.sweet ? ' <span class="tag" style="margin:0 0 0 4px;vertical-align:3px">Sweet spot</span>' : '') + '</b>' + g.name + '</div><div class="cg-sw">';
+    for (const gr of g.grades) {
+      h += '<button class="swatch' + (st.color === gr ? ' sel' : '') + '" data-set="color" data-val="' + gr + '" aria-pressed="' + (st.color === gr) + '" aria-label="Color ' + gr + '">' +
+        '<svg viewBox="-5 -5 10 10">' + diamondMarkup(id, s.w * k / 2, s.h * k / 2, 'url(#g-' + gr + ')', .1) + '</svg><span>' + gr + (gr === 'K' ? '+' : '') + '</span></button>';
+    }
+    h += '</div><p>' + g.desc + '</p></div>';
+  }
+  h += '</div>';
+  if (st.metal === 'yellow' || st.metal === 'rose') h += '<div class="tip">Since you picked <b>' + METAL[st.metal].name.toLowerCase() + '</b>: an <b>I–J</b> color looks just as lovely in it — the warm metal hides the warmth.</div>';
+  if (st.color !== 'G' && st.color !== 'H') h += '<button class="rec" data-set="color" data-val="G">✦ Go with the sweet spot (G)</button>';
+  return h;
+};
+
+screens.Clarity = () => {
+  const step = STEP_CUTS.has(st.shape);
+  let h = head('How clean?', 'Clarity is about tiny natural marks inside the stone. Most are invisible without magnification.');
+  if (step) h += '<div class="tip warn"><b>' + shapeName() + ' cuts</b> have big, open facets that act like a window — inclusions show more. We recommend <b>VS1 or better</b>.</div>';
+  h += '<div class="grid wide">';
+  for (const c of CLARITY) {
+    let tag = '';
+    if (step) {
+      if (c.id === 'VS1' || c.id === 'VVS2') tag = '<span class="tag">Sweet spot for ' + shapeName() + '</span>';
+      else if (clarityRank(c.id) > clarityRank('VS1')) tag = '<span class="tag warn">May show in step cuts</span>';
+    } else if (c.id === 'VS2') tag = '<span class="tag">Sweet spot</span>';
+    else if (c.id === 'SI1') tag = '<span class="tag">Sweet spot if eye-clean</span>';
+    h += card('clarity', c.id, claritySVG(c.id) + '<h3>' + c.id + '</h3><p>' + c.desc + '</p>' + tag, st.clarity === c.id);
+  }
+  h += '</div>';
+  const rec = step ? 'VS1' : 'VS2';
+  if (st.clarity !== rec) h += '<button class="rec" data-set="clarity" data-val="' + rec + '">✦ Go with the recommendation (' + rec + ')</button>';
+  return h;
+};
+
+screens.Cut = () => {
+  let h = head('How much sparkle?', 'Cut is how well the diamond is shaped to bounce light back to your eye. It matters more for sparkle than anything else.');
+  h += '<div class="grid three">';
+  for (const c of CUTS) h += card('cut', c.id, sparkleSVG(c.stars, c.dull) + '<h3>' + c.name + '</h3><p>' + c.desc + '</p>' + (c.id === 'ideal' ? '<span class="tag">Recommended</span>' : ''), st.cut === c.id);
+  h += '</div>';
+  if (st.shape && st.shape !== 'round') h += '<div class="tip">Official cut grades are mainly for round diamonds. For ' + (/^[aeiou]/.test(st.shape) ? 'an ' : 'a ') + shapeName().toLowerCase() + ', ask for <b>Excellent polish &amp; symmetry</b> and a pleasing shape.</div>';
+  if (st.cut !== 'ideal') h += '<button class="rec" data-set="cut" data-val="ideal">✦ Go with Ideal / Excellent</button>';
+  return h;
+};
+
+screens.Setting = () => {
+  let h = head('How should it sit?', 'The setting is the style of the ring that holds your stone. Shown with your ' + (shapeName().toLowerCase() || 'diamond') + '.');
+  h += '<div class="grid wide">';
+  for (const s of SETTINGS) h += card('setting', s.id, ringSVG({ setting: s.id }) + '<h3>' + s.name + '</h3><p>' + s.tip + '</p>', st.setting === s.id);
+  return h + '</div>';
+};
+
+screens.Prongs = () => {
+  let h = head('Prongs', 'The little metal claws that hold the diamond in place.');
+  if (st.setting === 'bezel') {
+    h += '<div class="two"><div class="preview">' + ringSVG({}) + '</div><div class="panel"><p style="margin-top:0">Your <b>bezel</b> setting holds the stone with a smooth metal rim, so no prongs are needed. Nothing to choose here!</p>' +
+      '<button class="rec" data-act="goto" data-step="5">Change setting</button></div></div>';
+    return h;
+  }
+  const pointed = !!POINTED[st.shape], cornered = CORNERED.has(st.shape);
+  h += '<div class="two"><div class="preview">' + ringSVG({}) + '<div class="cap">Your ring so far</div></div><div>';
+  h += '<div class="section-title" style="margin-top:0">How many?</div><div class="grid" style="grid-template-columns:1fr 1fr">';
+  h += card('prongCount', 4, ringSVG({ prongCount: 4, setting: 'solitaire' }) + '<h3>4 prongs</h3><p>Shows more diamond; clean and classic.</p>', st.prongCount === 4, ' data-type="num"');
+  h += card('prongCount', 6, ringSVG({ prongCount: 6, setting: 'solitaire' }) + '<h3>6 prongs</h3><p>Extra secure; makes the stone look rounder.</p>', st.prongCount === 6, ' data-type="num"');
+  h += '</div></div></div>';
+  h += '<div class="section-title">What style?</div>';
+  if (pointed) h += '<div class="tip">For a <b>' + shapeName().toLowerCase() + '</b>, we suggest <b>V-tip</b> prongs — they wrap and protect the delicate point' + (st.shape === 'marquise' ? 's' : '') + '.</div>';
+  h += '<div class="grid three">';
+  for (const p of PRONG_STYLES) {
+    let tag = '';
+    if (p.id === 'vtip') tag = pointed ? '<span class="tag">Suggested</span>' : cornered ? '<span class="tag">Great for corners</span>' : '<p style="font-size:.75rem">(Best for points &amp; corners)</p>';
+    h += card('prongStyle', p.id, ringSVG({ prongStyle: p.id, setting: 'solitaire' }) + '<h3>' + p.name + '</h3><p>' + p.tip + '</p>' + tag, st.prongStyle === p.id);
+  }
+  return h + '</div>';
+};
+
+screens.Metal = () => {
+  let h = head('Which metal?', 'The color of the band and prongs.');
+  h += '<div class="grid wide">';
+  for (const m of METALS) {
+    h += card('metal', m.id, ringSVG({ metal: m.id }) + '<h3><svg viewBox="0 0 10 10" style="display:inline-block;width:14px;height:14px;margin:0 6px -1px 0;vertical-align:baseline"><circle cx="5" cy="5" r="4.5" fill="url(#mr-' + m.id + ')" stroke="rgba(0,0,0,.15)" stroke-width=".4"/></svg>' + m.name + '</h3><p>' + m.tip + '</p>', st.metal === m.id);
+  }
+  h += '</div>';
+  if ((st.metal === 'yellow' || st.metal === 'rose') && st.color) {
+    const r = 'DEFGH'.indexOf(st.color) >= 0;
+    h += '<div class="tip">' + (r ? '<b>Good to know:</b> in ' + METAL[st.metal].name.toLowerCase() + ', an <b>I–J</b> color looks just as white as your ' + st.color + ' — worth comparing.' : '<b>Lovely match:</b> your ' + st.color + ' color looks beautiful in ' + METAL[st.metal].name.toLowerCase() + '.') + '</div>';
+  }
+  if (GOLD.has(st.metal)) {
+    h += '<div class="section-title">Gold purity</div><div class="grid three">';
+    h += card('karat', '14k', '<h3>14k</h3><p>More durable — scratches and bends less. Great for every day.</p><span class="tag">Recommended</span>', st.karat === '14k');
+    h += card('karat', '18k', '<h3>18k</h3><p>Richer color and more pure gold, but softer.</p>', st.karat === '18k');
+    h += '</div>';
+  }
+  return h;
+};
+
+function sizeLabel(v) {
+  if (!v) return '';
+  if (v === 'notsure') return 'Not sure';
+  const n = +v, whole = Math.floor(n), fr = Math.round((n - whole) * 4);
+  return whole + ['', '¼', '½', '¾'][fr];
+}
+
+screens.Extras = () => {
+  let h = head('A few last details', 'All optional — fill in what you know.');
+  let opts = '<option value="">Choose a size…</option>';
+  for (let s = 3; s <= 10.001; s += .25) { const v = String(+s.toFixed(2)); opts += '<option value="' + v + '"' + (st.ringSize === v ? ' selected' : '') + '>' + sizeLabel(v) + '</option>'; }
+  opts += '<option value="notsure"' + (st.ringSize === 'notsure' ? ' selected' : '') + '>Not sure</option>';
+  h += '<div class="panel" style="max-width:720px">';
+  h += '<div class="field"><label class="lbl" for="ringSize">Ring size (US)</label><select id="ringSize">' + opts + '</select></div>';
+  h += '<div class="field" style="margin-bottom:0"><label class="lbl" for="notes">Must-haves / deal-breakers</label><textarea id="notes" placeholder="e.g. Low profile so it doesn\'t snag, no yellow gold, would love a hidden detail…">' + esc(st.notes) + '</textarea></div>';
+  return h + '</div>';
+};
+
+function rows() {
+  const none = '<span class="sub">Not chosen</span>';
+  const cg = st.color ? colorGroupOf(st.color) : null;
+  return [
+    ['Shape', st.shape ? SHAPE[st.shape].name : null, 0],
+    ['Carat', st.carat.toFixed(1) + ' ct', 1, st.shape ? dimsText(st.shape, st.carat) : ''],
+    ['Color', st.color ? st.color + (st.color === 'K' ? '+' : '') : null, 2, cg ? cg.name + ' (' + cg.range + ')' : ''],
+    ['Clarity', st.clarity, 3],
+    ['Cut', st.cut ? CUTS.find(c => c.id === st.cut).name : null, 4],
+    ['Setting', st.setting ? SETTING[st.setting].name : null, 5],
+    ['Prongs', st.setting === 'bezel' ? 'None (bezel setting)' : (st.prongCount || st.prongStyle) ? [st.prongCount ? st.prongCount + ' prongs' : null, st.prongStyle ? PRONG_STYLE[st.prongStyle].name : null].filter(Boolean).join(' · ') : null, 6],
+    ['Metal', st.metal ? METAL[st.metal].name + (GOLD.has(st.metal) && st.karat ? ', ' + st.karat : '') : null, 7],
+    ['Ring size', st.ringSize ? sizeLabel(st.ringSize) : null, 8],
+    ['Must-haves / deal-breakers', st.notes.trim() || null, 8]
+  ].map(r => ({ label: r[0], value: r[1], step: r[2], sub: r[3] || '', none }));
+}
+function advice() {
+  const a = [];
+  if ((st.metal === 'yellow' || st.metal === 'rose') && st.color && 'DEFGH'.includes(st.color)) a.push('In ' + METAL[st.metal].name.toLowerCase() + ', an I–J color looks just as white — worth comparing.');
+  if (STEP_CUTS.has(st.shape) && st.clarity && clarityRank(st.clarity) > clarityRank('VS1')) a.push(shapeName() + ' cuts show inclusions more — VS1 or better is recommended.');
+  if (POINTED[st.shape] && st.setting !== 'bezel' && st.prongStyle !== 'vtip') a.push('Ask about V-tip prongs to protect the ' + shapeName().toLowerCase() + '’s point' + (st.shape === 'marquise' ? 's' : '') + '.');
+  if (st.shape === 'heart' && st.carat < 1) a.push('Heart shapes read best at 1 ct and up.');
+  const t = Math.round(st.carat * 10);
+  if (t % 10 === 0 || t === 15) a.push('Consider ' + ((t - 1) / 10).toFixed(1) + ' ct — just under a round number costs noticeably less and looks the same.');
+  if (st.cut && st.cut !== 'ideal') a.push('Cut drives sparkle — compare against an Ideal/Excellent cut if possible.');
+  if (st.clarity === 'SI1' || st.clarity === 'SI2') a.push('Ask the jeweler to confirm the stone is eye-clean.');
+  if (st.shape && st.shape !== 'round') a.push('For ' + (/^[aeiou]/.test(st.shape) ? 'an ' : 'a ') + shapeName().toLowerCase() + ', look for Excellent polish & symmetry.');
+  return a;
+}
+function captionText() {
+  const parts = [];
+  if (st.shape) parts.push(st.carat.toFixed(1) + ' ct ' + shapeName().toLowerCase());
+  if (st.color) parts.push(st.color);
+  if (st.clarity) parts.push(st.clarity);
+  let c = parts.join(' · ');
+  if (st.setting) c += (c ? ', ' : '') + SETTING[st.setting].name.toLowerCase() + ' setting';
+  if (st.metal) c += ' in ' + (GOLD.has(st.metal) && st.karat ? st.karat + ' ' : '') + METAL[st.metal].name.toLowerCase();
+  return c;
+}
+
+screens.Summary = () => {
+  let h = '<div class="print-head">Diamond ring wishlist</div><div class="print-sub">' + esc(captionText()) + '</div>';
+  h += head('Your dream ring', 'Here’s everything you picked. Tap “Edit” on anything to change it.');
+  h += '<div class="sum"><div><div class="preview">' + ringSVG({}) + '</div><div class="sum-cap">' + esc(captionText()) + '</div>';
+  const adv = advice();
+  if (adv.length) h += '<ul class="notes-list">' + adv.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  h += '</div><div><table class="picks"><tbody>';
+  for (const r of rows()) {
+    h += '<tr><th scope="row">' + r.label + '</th><td>' + (r.value != null ? esc(r.value).replace(/\n/g, '<br>') : r.none) + (r.sub ? '<span class="sub">' + esc(r.sub) + '</span>' : '') + '</td>' +
+      '<td class="e"><button class="edit" data-act="goto" data-step="' + r.step + '" aria-label="Edit ' + r.label + '">Edit</button></td></tr>';
+  }
+  h += '</tbody></table><div class="actions"><button class="btn primary" data-act="copy">Copy summary</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="restart">Start over</button></div></div></div>';
+  return h;
+};
+
+function summaryText() {
+  const lines = ['DIAMOND RING WISHLIST', ''];
+  for (const r of rows()) {
+    const v = r.value != null ? r.value : '—';
+    if (r.label === 'Must-haves / deal-breakers' && r.value) lines.push(r.label + ':', '  ' + v.replace(/\n/g, '\n  '));
+    else lines.push(r.label + ': ' + v + (r.sub ? ' (' + r.sub.replace(/^≈ /, 'approx. ') + ')' : ''));
+  }
+  const adv = advice();
+  if (adv.length) { lines.push('', 'Notes:'); adv.forEach(a => lines.push('- ' + a)); }
+  return lines.join('\n');
+}
+
+/* ---------------- Rendering & navigation ---------------- */
+function canNext() {
+  switch (STEPS[st.step]) {
+    case 'Shape': return !!st.shape;
+    case 'Color': return !!st.color;
+    case 'Clarity': return !!st.clarity;
+    case 'Cut': return !!st.cut;
+    case 'Setting': return !!st.setting;
+    case 'Prongs': return st.setting === 'bezel' || (!!st.prongCount && !!st.prongStyle);
+    case 'Metal': return !!st.metal && (!GOLD.has(st.metal) || !!st.karat);
+    default: return true;
+  }
+}
+function updateBadge() {
+  const b = document.getElementById('badge');
+  if (!st.shape || st.step === LAST) { b.hidden = true; return; }
+  b.hidden = false;
+  b.innerHTML = '<div class="ico">' + ringSVG({ carat: 1 }) + '</div><div><small>Your ring so far</small><b>' + shapeName() + (st.metal ? ' · ' + METAL[st.metal].name : '') + '</b></div>';
+}
+function render(scroll) {
+  const name = STEPS[st.step];
+  document.getElementById('bar').style.width = ((st.step + 1) / STEPS.length * 100) + '%';
+  document.getElementById('steplabel').textContent = 'Step ' + (st.step + 1) + ' of ' + STEPS.length + ' · ' + name;
+  document.getElementById('screen').innerHTML = screens[name]();
+  const next = document.getElementById('nextBtn'), back = document.getElementById('backBtn'), sum = document.getElementById('sumBtn'), hint = document.getElementById('hint');
+  const ok = canNext();
+  back.disabled = st.step === 0;
+  next.hidden = st.step === LAST;
+  next.disabled = !ok;
+  next.textContent = st.step === LAST - 1 ? 'See summary' : 'Next';
+  sum.hidden = !(st.fromSummary && st.step < LAST);
+  sum.disabled = !ok;
+  hint.textContent = ok || st.step === LAST ? '' : 'Pick one to continue';
+  updateBadge();
+  if (scroll) window.scrollTo(0, 0);
+}
+function go(n) {
+  n = clampNum(n, 0, LAST);
+  if (n === LAST) st.fromSummary = false;
+  st.step = n;
+  save();
+  render(true);
+}
+function setVal(k, v) {
+  st[k] = v;
+  if (k === 'metal' && !GOLD.has(v)) st.karat = null;
+  if (k === 'metal' && GOLD.has(v) && !st.karat) st.karat = null;
+  save();
+  if (k === 'carat' && STEPS[st.step] === 'Carat') { updateCarat(); updateBadge(); return; }
+  render(false);
+}
+function restart() {
+  if (!confirm('Start over? This clears all of your choices.')) return;
+  st = Object.assign({}, DEFAULT);
+  try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+  render(true);
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copySummary() {
+  const text = summaryText();
+  const done = ok => toast(ok ? 'Summary copied to clipboard' : 'Couldn’t copy — please select and copy manually');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => done(true), () => done(fallbackCopy(text)));
+  } else done(fallbackCopy(text));
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-set],[data-act]');
+  if (!el || el.disabled) return;
+  if (el.dataset.set) {
+    let v = el.dataset.val;
+    if (el.dataset.type === 'num') v = +v;
+    setVal(el.dataset.set, v);
+    return;
+  }
+  switch (el.dataset.act) {
+    case 'next': if (canNext()) go(st.step + 1); break;
+    case 'back': go(st.step - 1); break;
+    case 'tosummary': if (canNext()) go(LAST); break;
+    case 'goto': st.fromSummary = st.step === LAST || st.fromSummary; go(+el.dataset.step); break;
+    case 'restart': restart(); break;
+    case 'copy': copySummary(); break;
+    case 'print': window.print(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'caratRange') { st.carat = +t.value; updateCarat(); updateBadge(); save(); }
+  else if (t.id === 'notes') { st.notes = t.value; save(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'ringSize') { st.ringSize = t.value; save(); }
+});
+
+buildDefs();
+render(false);
+})();
+</script>
+</body>
+</html>
