@@ -554,7 +554,7 @@ function prongsMarkup(id, pts, rx, ry, count, style, M, z) {
   if (style === 'vtip' && POINTED[id]) {
     POINTED[id].forEach(deg => {
       const a = deg * Math.PI / 180;
-      list = list.filter(p => angDiff(p.a, a) > .5);
+      list = list.filter(p => angDiff(p.a, a) > .3);
       list.push({ a, v: true });
     });
   }
@@ -950,7 +950,7 @@ function summaryText() {
   for (const r of rows()) {
     const v = r.value != null ? r.value : '—';
     if (r.label === 'Must-haves / deal-breakers' && r.value) lines.push(r.label + ':', '  ' + v.replace(/\n/g, '\n  '));
-    else lines.push(r.label + ': ' + v + (r.sub ? ' (' + r.sub.replace(/^≈ /, 'approx. ') + ')' : ''));
+    else lines.push(r.label + ': ' + v + (r.sub ? ' · ' + r.sub.replace(/^≈ /, 'approx. ') : ''));
   }
   const adv = advice();
   if (adv.length) { lines.push('', 'Notes:'); adv.forEach(a => lines.push('- ' + a)); }
@@ -961,7 +961,7 @@ const RELAY_URL = 'https://ring-picker-relay.champsdjbookings.workers.dev';
 function issueBody() {
   const cell = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
   const lines = ['## Her dream ring', '', '**' + captionText() + '**', '', '| | Her pick |', '|---|---|'];
-  for (const r of rows()) lines.push('| ' + r.label + ' | ' + (r.value != null ? cell(r.value) : '—') + (r.sub ? ' (' + cell(r.sub) + ')' : '') + ' |');
+  for (const r of rows()) lines.push('| ' + r.label + ' | ' + (r.value != null ? cell(r.value) : '—') + (r.sub ? ' · ' + cell(r.sub) : '') + ' |');
   const adv = advice();
   if (adv.length) { lines.push('', '### Notes for the jeweler'); adv.forEach(a => lines.push('- ' + a)); }
   lines.push('', '_Sent from the ring picker on ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '._');
@@ -1034,7 +1034,7 @@ function welcomeHTML() {
   return '<div class="welcome">' +
     '<div class="w-art">' + art + '<i class="tw t1">✦</i><i class="tw t2">✧</i><i class="tw t3">✦</i><i class="tw t4">✧</i></div>' +
     '<h1>Hey Stephy, help me get this right…</h1>' +
-    '<p>I want to find a ring you’ll love looking at every day, so I’d love to see what you’d pick. Go through each step and choose what feels like you: the shape, the sparkle, the setting, the metal.</p>' +
+    '<p>Go through each step and choose what feels like you: the shape, the sparkle, the setting, the metal.</p>' +
     '<p>There are no wrong answers, and you can go back and change anything. When you’re done, it comes straight to me.</p>' +
     '<p class="sig">Love, Matt</p>' +
     '<button class="btn primary w-go" data-act="begin">' + (started ? 'Pick up where you left off' : 'Let’s find your ring 💍') + '</button>' +
@@ -1061,7 +1061,7 @@ function render(scroll) {
   document.getElementById('screen').innerHTML = screens[name]();
   const next = document.getElementById('nextBtn'), back = document.getElementById('backBtn'), sum = document.getElementById('sumBtn'), hint = document.getElementById('hint');
   const ok = canNext();
-  back.disabled = st.step === 0;
+  back.disabled = false;
   next.hidden = st.step === LAST;
   next.disabled = !ok;
   next.textContent = st.step === LAST - 1 ? 'See summary' : 'Next';
@@ -1140,7 +1140,7 @@ document.addEventListener('click', e => {
   }
   switch (el.dataset.act) {
     case 'next': if (canNext()) go(st.step + 1); break;
-    case 'back': go(st.step - 1); break;
+    case 'back': if (st.step === 0) { st.welcomed = false; save(); render(true); } else go(st.step - 1); break;
     case 'tosummary': if (canNext()) go(LAST); break;
     case 'goto': st.fromSummary = st.step === LAST || st.fromSummary; go(+el.dataset.step); break;
     case 'restart': restart(); break;
