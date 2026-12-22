@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Find your ring 💍">
+<meta property="og:title" content="Find Your Ring 💍">
 <meta property="og:description" content="Pick your dream diamond ring, one step at a time.">
 <meta property="og:url" content="https://champsdj.github.io/diamond-picker/">
 <meta property="og:image" content="https://champsdj.github.io/diamond-picker/og-image.png">
@@ -222,7 +222,7 @@ body.welcome-on{padding-bottom:30px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
 
 <header class="top">
-  <div class="brand">Find your <span>ring</span></div>
+  <div class="brand">Find Your <span>Ring</span></div>
   <button class="linkbtn" data-act="restart">Start over</button>
 </header>
 <div class="progress-wrap">
@@ -276,7 +276,7 @@ const SHAPES = [
   { id: 'radiant',  name: 'Radiant',  tip: 'Rectangle with trimmed corners and brilliant sparkle', w: 5.3, h: 6.6 },
   { id: 'pear',     name: 'Pear',     tip: 'Teardrop',                                         w: 5.2, h: 7.7 },
   { id: 'marquise', name: 'Marquise', tip: 'Football shape; biggest look per carat',           w: 5.0, h: 10.0 },
-  { id: 'asscher',  name: 'Asscher',  tip: 'Square step cut; art deco',                        w: 5.5, h: 5.5 },
+  { id: 'asscher',  name: 'Asscher',  tip: 'Square step cut; Art Deco style',                        w: 5.5, h: 5.5 },
   { id: 'heart',    name: 'Heart',    tip: 'Best at 1 ct and up',                              w: 6.5, h: 6.0 }
 ];
 const SHAPE = Object.fromEntries(SHAPES.map(s => [s.id, s]));
@@ -334,8 +334,8 @@ const CUTS = [
 const SETTINGS = [
   { id: 'solitaire', name: 'Solitaire', tip: 'One stone on a simple band. Timeless; all eyes on the diamond.' },
   { id: 'pave', name: 'Pavé band', tip: 'Tiny diamonds set along the band for extra sparkle.' },
-  { id: 'halo', name: 'Halo', tip: 'A ring of small diamonds around the center; looks bigger.' },
-  { id: 'hidden', name: 'Hidden halo', tip: 'Little diamonds tucked under the stone — a secret from the side.' },
+  { id: 'halo', name: 'Halo', tip: 'A ring of small diamonds around the center stone; makes it look bigger.' },
+  { id: 'hidden', name: 'Hidden halo', tip: 'Little diamonds tucked under the stone, seen only from the side.' },
   { id: 'three', name: 'Three-stone', tip: 'Past, present, future: a center stone with two side stones.' },
   { id: 'bezel', name: 'Bezel', tip: 'A smooth metal rim hugs the stone. Sleek and very secure.' },
   { id: 'cathedral', name: 'Cathedral', tip: 'Graceful arches lift the stone up from the band.' },
@@ -730,7 +730,7 @@ screens.Carat = () => {
   const chips = [0.7, 0.9, 1.0, 1.5, 1.9, 2.0, 3.0];
   let h = head('How big?', 'Carat is weight, not width — slide to see it at real-life scale on a ring finger.');
   h += '<div class="two"><div class="preview"><div id="caratPrev">' + ringSVG({ finger: true }) + '</div>' +
-    '<div class="cap">Shown to scale on a ~17 mm wide ring finger</div></div>';
+    '<div class="cap">Shown to scale on a ring finger about 17 mm wide</div></div>';
   h += '<div class="panel"><div class="bignum"><span id="caratVal">' + st.carat.toFixed(1) + '</span> <small>ct</small></div>' +
     '<div class="dims" id="caratDims">' + shapeName() + ' · ' + dimsText(st.shape, st.carat) + '</div>' +
     '<input type="range" id="caratRange" min="0.5" max="4" step="0.1" value="' + st.carat + '" aria-label="Carat weight">' +
@@ -765,7 +765,7 @@ screens.Color = () => {
     h += '</div><p>' + g.desc + '</p></div>';
   }
   h += '</div>';
-  if (st.metal === 'yellow' || st.metal === 'rose') h += '<div class="tip">Since you picked <b>' + METAL[st.metal].name.toLowerCase() + '</b>: an <b>I–J</b> color looks just as lovely in it — the warm metal hides the warmth.</div>';
+  if (st.metal === 'yellow' || st.metal === 'rose') h += '<div class="tip">Since you picked <b>' + METAL[st.metal].name.toLowerCase() + '</b>, an <b>I–J</b> color would look just as lovely; the warm metal hides the warmth.</div>';
   if ((st.metal === 'platinum' || st.metal === 'white') && 'JK'.includes(st.color || '-')) h += '<div class="tip warn"><b>Heads up:</b> in ' + METAL[st.metal].name.toLowerCase() + ', a ' + st.color + ' looks noticeably warm. Jewelers usually pair white metals with <b>H or whiter</b>.</div>';
   if (st.color !== 'G' && st.color !== 'H') h += '<button class="rec" data-set="color" data-val="G">✦ Go with the sweet spot (G)</button>';
   return h;
@@ -779,7 +779,7 @@ screens.Clarity = () => {
   for (const c of CLARITY) {
     let tag = '', off = false;
     if (step) {
-      if (c.id === 'VS1' || c.id === 'VVS2') tag = '<span class="tag">Sweet spot for ' + shapeName() + '</span>';
+      if (c.id === 'VS1' || c.id === 'VVS2') tag = '<span class="tag">Sweet spot for ' + shapeName().toLowerCase() + '</span>';
       else if (STEP_BLOCKED.has(c.id)) { off = true; tag = '<span class="tag warn">Not made for ' + aOrAn(shapeName().toLowerCase()) + '</span>'; }
       else if (clarityRank(c.id) > clarityRank('VS1')) tag = '<span class="tag warn">May show in step cuts</span>';
     } else if (c.id === 'VS2') tag = '<span class="tag">Sweet spot</span>';
@@ -860,7 +860,7 @@ screens.Metal = () => {
   if (GOLD.has(st.metal)) {
     h += '<div class="section-title">Gold purity</div><div class="grid three">';
     h += card('karat', '14k', '<h3>14k</h3><p>More durable — scratches and bends less. Great for every day.</p><span class="tag">Recommended</span>', st.karat === '14k');
-    h += card('karat', '18k', '<h3>18k</h3><p>Richer color and more pure gold, but softer.</p>', st.karat === '18k');
+    h += card('karat', '18k', '<h3>18k</h3><p>Richer color and a higher gold content, but softer.</p>', st.karat === '18k');
     h += '</div>';
   }
   return h;
@@ -880,7 +880,7 @@ screens.Extras = () => {
   opts += '<option value="notsure"' + (st.ringSize === 'notsure' ? ' selected' : '') + '>Not sure</option>';
   h += '<div class="panel" style="max-width:720px">';
   h += '<div class="field"><label class="lbl" for="ringSize">Ring size (US)</label><select id="ringSize">' + opts + '</select></div>';
-  h += '<div class="field" style="margin-bottom:0"><label class="lbl" for="notes">Must-haves / deal-breakers</label><textarea id="notes" placeholder="e.g. Low profile so it doesn\'t snag, no yellow gold, would love a hidden detail…">' + esc(st.notes) + '</textarea></div>';
+  h += '<div class="field" style="margin-bottom:0"><label class="lbl" for="notes">Must-haves / deal-breakers</label><textarea id="notes" placeholder="e.g., low profile so it doesn\'t snag, no yellow gold, would love a hidden detail…">' + esc(st.notes) + '</textarea></div>';
   return h + '</div>';
 };
 
@@ -911,7 +911,7 @@ function advice() {
   if (st.clarity === 'I1–I3') a.push('I-grade diamonds have flaws you can see; most jewelers steer engagement stones toward SI1 or better.');
   const t = Math.round(st.carat * 10);
   if (t % 10 === 0 || t === 15) a.push('Consider ' + ((t - 1) / 10).toFixed(1) + ' ct — just under a round number costs noticeably less and looks the same.');
-  if (st.cut && st.cut !== 'ideal') a.push('Cut drives sparkle — compare against an Ideal/Excellent cut if possible.');
+  if (st.cut && st.cut !== 'ideal') a.push('Cut drives sparkle — compare against an Ideal / Excellent cut if possible.');
   if (st.clarity === 'SI1' || st.clarity === 'SI2') a.push('Ask the jeweler to confirm the stone is eye-clean.');
   if (st.shape && st.shape !== 'round') a.push('For ' + (/^[aeiou]/.test(st.shape) ? 'an ' : 'a ') + shapeName().toLowerCase() + ', look for Excellent polish & symmetry.');
   return a;
@@ -928,7 +928,7 @@ function captionText() {
 }
 
 screens.Summary = () => {
-  let h = '<div class="print-head">Diamond ring wishlist</div><div class="print-sub">' + esc(captionText()) + '</div>';
+  let h = '<div class="print-head">Diamond Ring Wishlist</div><div class="print-sub">' + esc(captionText()) + '</div>';
   h += head('Your dream ring', 'Here’s everything you picked. Tap “Edit” on anything to change it.');
   h += '<div class="sum"><div><div class="preview">' + ringSVG({}) + '</div><div class="sum-cap">' + esc(captionText()) + '</div>';
   const adv = advice();
@@ -941,7 +941,7 @@ screens.Summary = () => {
   const sent = st.sentAt ? new Date(st.sentAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   h += '</tbody></table><div class="actions"><button class="btn primary" data-act="send">' + (sent ? 'Send again' : 'Send to Matt 💍') + '</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="restart">Start over</button></div>' +
     '<p class="send-note">' + (sent ? '✓ Sent to Matt on ' + esc(sent) + '. If you change anything, send it again.' : 'Sends your picks straight to Matt. Nothing else to do.') +
-    ' Or <button class="linkbtn" data-act="copy">copy the summary</button> to text it.</p></div></div>';
+    ' Or <button class="linkbtn" data-act="copy">copy the summary</button> to text it to him.</p></div></div>';
   return h;
 };
 
@@ -1002,7 +1002,7 @@ async function sendToMatt() {
     toast('Sent! Matt has your picks 💍');
     sparkle(document.querySelector('[data-act="send"]'));
   } catch (e) {
-    toast('Couldn’t send just now. Try again, or copy the summary instead');
+    toast('Couldn’t send just now. Try again, or copy the summary instead.');
     if (btn) { btn.disabled = false; btn.textContent = 'Send to Matt 💍'; }
   } finally {
     sending = false;
