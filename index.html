@@ -402,7 +402,7 @@ const LAST = STEPS.length - 1;
 const DEFAULT = {
   step: 0, shape: null, carat: 1.0, color: null, clarity: null, cut: null,
   setting: null, prongCount: null, prongStyle: null, metal: null, karat: null,
-  ringSize: '', notes: '', fromSummary: false, maxStep: 0, order: ORDER, sentAt: null, welcomed: false
+  ringSize: '', notes: '', fromSummary: false, maxStep: 0, order: ORDER, sentAt: null, sentSig: null, welcomed: false
 };
 
 /* ---------------- State ---------------- */
@@ -975,8 +975,9 @@ screens.Summary = () => {
       '<td class="e"><button class="edit" data-act="goto" data-step="' + r.step + '" aria-label="Edit ' + r.label + '">Edit</button></td></tr>';
   }
   const sent = st.sentAt ? new Date(st.sentAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-  h += '</tbody></table><div class="actions"><button class="btn primary" data-act="send">' + (sent ? 'Send again' : 'Send to Matt 💍') + '</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="restart">Start over</button></div>' +
-    '<p class="send-note">' + (sent ? '✓ Sent to Matt on ' + esc(sent) + '. If you change anything, send it again.' : 'Sends your picks straight to Matt. Nothing else to do.') +
+  const stale = sent && st.sentSig !== picksSig();
+  h += '</tbody></table><div class="actions"><button class="btn primary" data-act="send">' + (stale ? 'Send update 💍' : sent ? 'Send again' : 'Send to Matt 💍') + '</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="restart">Start over</button></div>' +
+    (stale ? '<div class="tip warn" style="margin:12px 0 0"><b>You’ve made changes</b> since you sent this on ' + esc(sent) + ', so Matt has the old version. Tap <b>Send update</b> so he gets these picks.</div><p class="send-note">' : '<p class="send-note">' + (sent ? '✓ Sent to Matt on ' + esc(sent) + '. This is exactly what he has.' : 'Sends your picks straight to Matt. Nothing else to do.')) +
     ' Or <button class="linkbtn" data-act="copy">copy the summary</button> to text it to him.</p></div></div>';
   return h;
 };
@@ -993,6 +994,10 @@ function summaryText() {
   return lines.join('\n');
 }
 
+// Everything that ends up in the issue, so we can tell if anything changed since it was sent.
+function picksSig() {
+  return JSON.stringify(['shape', 'carat', 'color', 'clarity', 'cut', 'setting', 'prongCount', 'prongStyle', 'metal', 'karat', 'ringSize', 'notes'].map(k => st[k]));
+}
 const RELAY_URL = 'https://ring-picker-relay.champsdjbookings.workers.dev';
 function issueBody() {
   const cell = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
@@ -1000,7 +1005,8 @@ function issueBody() {
   for (const r of rows()) lines.push('| ' + r.label + ' | ' + (r.value != null ? cell(r.value) : '—') + (r.sub ? ' · ' + cell(r.sub) : '') + ' |');
   const adv = advice();
   if (adv.length) { lines.push('', '### Notes for the jeweler'); adv.forEach(a => lines.push('- ' + a)); }
-  lines.push('', '_Sent from the ring picker on ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '._');
+  const when = new Date();
+  lines.push('', '_Sent from the ring picker on ' + when.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + ' at ' + when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '._');
   return lines.join('\n');
 }
 function sparkle(el) {
@@ -1024,6 +1030,7 @@ async function sendToMatt() {
   if (sending) return;
   const btn = document.querySelector('[data-act="send"]');
   sending = true;
+  const sig = picksSig();
   if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
   try {
     const res = await fetch(RELAY_URL, {
@@ -1033,6 +1040,7 @@ async function sendToMatt() {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     st.sentAt = Date.now();
+    st.sentSig = sig;
     save();
     render(false);
     toast('Sent! Matt has your picks 💍');
@@ -1223,6 +1231,15 @@ dlg.addEventListener('close', () => { if (dlg.returnValue === 'ok') doRestart();
   const r = d.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close('cancel');
 }));
+
+// Keep every open tab on the same picks, so an old tab can never send old choices.
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try {
+    const saved = JSON.parse(e.newValue);
+    if (saved && typeof saved === 'object') { st = Object.assign({}, DEFAULT, saved); render(false); }
+  } catch (err) { /* ignore */ }
+});
 
 buildDefs();
 sanitize();
