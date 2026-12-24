@@ -143,7 +143,7 @@ a.btn{display:inline-block;text-decoration:none}
 .sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px;align-items:start}
 .sum .preview svg{height:auto;aspect-ratio:32/22}
 .sum-cap{font-family:var(--serif);font-size:1.15rem;margin:8px 4px 4px}
-table.picks{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.picks{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 table.picks th,table.picks td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.95rem}
 table.picks tr:last-child th,table.picks tr:last-child td{border-bottom:0}
 table.picks th{font-weight:500;color:var(--muted);width:34%;font-size:.85rem}
@@ -216,13 +216,14 @@ body.welcome-on{padding-bottom:30px}
 @media print{
   @page{margin:12mm}
   body{background:#fff;padding:0;font-size:11pt}
-  header.top,.progress-wrap,.nav,#badge,#toast,.actions,.share-note,.edit,table.picks td.e,.head p{display:none!important}
+  header.top,.progress-wrap,.nav,#badge,#toast,.actions,.share-note,.tiplink,.edit,table.picks td.e,.head p{display:none!important}
   main{padding:0;max-width:none}
   .print-head{display:block;font-family:var(--serif);font-size:20pt;margin:0 0 2mm}
   .print-sub{display:block;color:#777;font-size:9pt;margin-bottom:5mm}
   .head,.sum-cap{display:none}
   .sum{grid-template-columns:38% 1fr;gap:6mm}
   .preview{border:1px solid #ddd;background:#fff;padding:2mm}
+  table.picks{border-color:#ddd}
   .sum .preview svg{max-height:62mm}
   table.picks th,table.picks td{padding:4px 8px;font-size:9.5pt}
   .notes-list{font-size:9pt}
