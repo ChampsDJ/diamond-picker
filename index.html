@@ -107,6 +107,9 @@ main{max-width:980px;margin:0 auto;padding:14px 20px 30px}
 input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .range-ends{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+#caratChips{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+#caratChips .chip{padding-left:0;padding-right:0;min-width:0;text-align:center}
+@media (max-width:900px){#caratChips{grid-template-columns:repeat(4,1fr);gap:8px}}
 .chip{background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:6px 14px;cursor:pointer;font-size:.9rem}
 .chip.sel{border-color:var(--accent);background:var(--soft);color:var(--accent-ink)}
 /* color */
@@ -785,7 +788,7 @@ screens.Shape = () => {
 };
 
 screens.Carat = () => {
-  const chips = [0.7, 0.9, 1.0, 1.5, 1.9, 2.0, 3.0];
+  const chips = [0.5, 0.9, 1.0, 1.5, 1.9, 2.0, 3.0, 4.0];
   let h = head('How Big?', 'Carat is weight, not width — slide to see it at real-life scale on a ring finger.');
   h += '<div class="two"><div class="preview"><div id="caratPrev">' + ringSVG({ finger: true }) + '</div>' +
     '<div class="cap">Shown to scale on a ring finger about 17 mm wide</div></div>';
@@ -804,6 +807,7 @@ function caratNoteHTML() {
 function updateCarat() {
   const v = document.getElementById('caratVal'); if (!v) return;
   v.textContent = st.carat.toFixed(1);
+  document.getElementById('caratRange').value = st.carat;
   document.getElementById('caratDims').textContent = shapeName() + ' · ' + dimsText(st.shape, st.carat);
   document.getElementById('caratPrev').innerHTML = ringSVG({ finger: true });
   document.getElementById('caratNote').innerHTML = caratNoteHTML();
