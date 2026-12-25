@@ -635,15 +635,21 @@ function prongsMarkup(id, pts, rx, ry, count, style, M, z) {
   }
   return out;
 }
+// One finger, w mm wide with its tip at y = top. The nail and creases are drawn for the ring finger and scaled to fit.
+function oneFinger(cx, top, w) {
+  return '<rect x="' + f2(cx - w / 2) + '" y="' + top + '" width="' + w + '" height="' + (44 - top) + '" rx="' + f2(w / 2) + '" fill="url(#skin)"/>' +
+    '<g transform="translate(' + cx + ' ' + top + ') scale(' + f2(w / 17.2) + ') translate(0 21.5)">' +
+    // long almond nail, reaching just past the fingertip
+    '<path d="M-5.5 -12.6C-5.9 -17.5 -4.6 -23.3 0 -23.3C4.6 -23.3 5.9 -17.5 5.5 -12.6C5.1 -9.6 2.6 -8.7 0 -8.7C-2.6 -8.7 -5.1 -9.6 -5.5 -12.6Z" fill="#efc6ba" stroke="#d3a08e" stroke-width=".16"/>' +
+    '<path d="M-4.75 -18.7C-3.9 -21.6 -2.3 -23.2 0 -23.2C2.3 -23.2 3.9 -21.6 4.75 -18.7Q0 -21.7 -4.75 -18.7Z" fill="#fbefe8" opacity=".95"/>' +
+    '<path d="M-2.7 -9.3Q0 -12.3 2.7 -9.3Q0 -8.4 -2.7 -9.3Z" fill="#fbe6dd" opacity=".6"/>' +
+    '<path d="M-3.4 -17.6Q-4 -15 -3.6 -12.4" stroke="#fff" stroke-width=".6" stroke-linecap="round" opacity=".45" fill="none"/>' +
+    '<path d="M-5.9 -12.4C-5.4 -9.1 -2.7 -8.2 0 -8.2C2.7 -8.2 5.4 -9.1 5.9 -12.4" stroke="#d9a890" stroke-width=".18" fill="none" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="M-3.8 -5.6q3.8 1 7.6 0M-3 -4.6q3 .8 6 0" stroke="#d6a68c" stroke-width=".18" fill="none" stroke-linecap="round" opacity=".7"/>' + '</g>';
+}
+// Back of a left hand: pinky, ring finger, then the middle finger, which is the longest.
 function fingerMarkup() {
-  return '<rect x="9.8" y="-17" width="16" height="60" rx="8" fill="url(#skin)" opacity=".85"/>' +
-    '<rect x="-25.8" y="-14" width="16" height="60" rx="8" fill="url(#skin)" opacity=".85"/>' +
-    '<rect x="-8.6" y="-21.5" width="17.2" height="64" rx="8.6" fill="url(#skin)"/>' +
-    '<path d="M-4.6 -13.4L-4.9 -17.6Q-4.9 -20.4 0 -20.6Q4.9 -20.4 4.9 -17.6L4.6 -13.4Q0 -11.6 -4.6 -13.4Z" fill="#efcdbf" stroke="#dcae9c" stroke-width=".14"/>' +
-    '<path d="M-4.75 -18.6Q-4.6 -20.3 0 -20.45Q4.6 -20.3 4.75 -18.6Q0 -19.4 -4.75 -18.6Z" fill="#f8e8df" opacity=".9"/>' +
-    '<path d="M-2.6 -17.8Q-2.4 -15.4 -2.3 -14.2" stroke="#fff" stroke-width=".5" stroke-linecap="round" opacity=".35" fill="none"/>' +
-    '<path d="M-4.9 -13.2Q0 -11.1 4.9 -13.2" stroke="#d9a890" stroke-width=".16" fill="none" opacity=".7"/>' +
-    '<path d="M-3.8 -7.6q3.8 1 7.6 0M-3 -6.6q3 .8 6 0" stroke="#d6a68c" stroke-width=".18" fill="none" stroke-linecap="round" opacity=".7"/>';
+  return '<g opacity=".88">' + oneFinger(-17, -10.5, 14.2) + oneFinger(18.2, -27.5, 17.6) + '</g>' + oneFinger(0, -21.5, 17.2);
 }
 function opt(o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : st[k]; }
 
@@ -660,7 +666,7 @@ function ringSVG(o) {
   const pts = outline(shape, rx, ry);
   const finger = !!o.finger;
   let vb;
-  if (finger) vb = [-15, -24, 30, 38];
+  if (finger) vb = [-24.8, -30.5, 52.6, 44.5];
   else {
     let ex = rx + 2.4;
     const ey = ry + 2.4;
